@@ -1,4 +1,4 @@
-<script src="https://frameby-marketing.github.io/Dashboard_Hub/nav.js"></script>
+ㅁㅁ<script src="https://frameby-marketing.github.io/Dashboard_Hub/nav.js"></script>
 <!doctype html>
 <html lang="ko" data-theme="dark">
 <head>
@@ -370,7 +370,12 @@ body.presentation-mode .presentation-cover .cover-title-date{font-size:clamp(24p
     <section class="card span12"><div class="head"><div><h2>B2B 진행단계 파이프라인</h2><small>확정 건은 출고 월과 관계없이 정산완료 전까지 표시</small></div><span class="badge" id="b2bCount">—</span></div><div class="weekly-b2b-pipeline" id="b2bIssues"><div class="empty">데이터 로딩 중...</div></div></section>
 
     <section class="span12" id="weeklyCashSection" aria-label="월별 자금수지 현황">
-      <div class="head"><div><h2>월별 자금수지 현황</h2><small id="weeklyCashBasis">어제까지 누적 · 자금수지 시뮬레이션 기준</small></div></div>
+      <div class="head"><div><h2>월별 자금수지 현황</h2><small id="weeklyCashBasis">어제까지 누적 · 자금수지 시뮬레이션 기준</small></div>
+        <div class="detail-actions hidden" id="weeklyCashMonths" role="group" aria-label="현금수지 조회 월">
+          <button type="button" class="btn" data-cash-month="11">11월</button>
+          <button type="button" class="btn" data-cash-month="12">12월</button>
+        </div>
+      </div>
       <div id="meetingEvalHost"><div class="empty">데이터 로딩 중...</div></div>
     </section>
   </main>
@@ -1182,11 +1187,20 @@ var MEETING_EVAL_EXTRA_CSS="\n/* 월 누적 평가 영역의 기간과 현금 �
 var MEETING_EVAL_HTML="    <section class=\"card span12\">\n      <div class=\"head\"><div><div class=\"eval-title-row\"><h2 id=\"evalTitle\">9월 현금 수지</h2></div><small id=\"evalPeriodSub\">매출·광고비는 목표 vs 현재 · 비용은 예상 vs 실제</small></div><div class=\"eval-header-controls\"><span class=\"eval-date-badge\" id=\"evalDateBadge\">기준일 확인 중</span></div></div>\n      <section class=\"daily-summary\"><span class=\"daily-summary-tag\">요약</span><div class=\"eval-executive-brief\" id=\"evalExecutiveBrief\" aria-live=\"polite\">데이터를 확인하고 있습니다.</div></section>\n      <div class=\"eval-data-wrap\" id=\"evalDataWrap\">\n        <div class=\"eval-data-content\">\n          <div id=\"monthEval\" class=\"eval-grid\"><div class=\"empty\">데이터 로딩 중...</div></div>\n          <div id=\"profitSummary\" class=\"profit-summary\"><div class=\"empty\">현금 수지 계산 중...</div></div>\n        </div>\n        <div class=\"eval-data-overlay\" id=\"evalDataOverlay\"><div class=\"eval-data-message\"><b>데이터 미입력</b><span id=\"evalDataMessage\">전일 데이터 입력 시 평가지표가 노출됩니다.</span></div></div>\n      </div>\n    </section>\n\n";
 var meetingEvalPlanValues=[],meetingEvalDailyValues=[],meetingEvalMetaSplitMode=false,meetingEvalSelectedDate='',meetingEvalFinanceMode='include',meetingEvalOpeningIncluded=true,meetingEvalCapitalDate='';
 
-let cashBalances=[];
+let cashBalances=[],weeklyCashMonth=null;
+function weeklyCashPeriod(today,selectedMonth){
+ const end=addDays(today,-1);
+ const december=today.getFullYear()===2026&&today.getMonth()===11;
+ if(!december)return {date:end,end,december};
+ const month=selectedMonth??(today.getDate()<=7?11:12);
+ return month===11
+  ?{date:new Date(2026,10,1),end:new Date(2026,10,30),december}
+  :{date:new Date(2026,11,1),end,december};
+}
 function pad2(n){return String(n).padStart(2,'0')}
 function normalizeDate(v){const d=dateFlexible(v,reportToday().getFullYear());return d?iso(d):''}
-function getSimulationOpening(){
- const date=addDays(reportToday(),-1),mk=String(date.getFullYear()).slice(2)+'-'+pad2(date.getMonth()+1);
+function getSimulationOpening(date){
+ const mk=String(date.getFullYear()).slice(2)+'-'+pad2(date.getMonth()+1);
  const last=cashBalances.slice(1).filter(r=>String(r[13]||'').trim()==='확정'&&String(r[0]||'').trim()<mk).sort((a,b)=>String(a[0]).localeCompare(String(b[0]))).at(-1);
  const amount=last?[2,3,4,5].reduce((t,i)=>t+(num(last[i])||0),0)-[6,7,8,9,10,11].reduce((t,i)=>t+(num(last[i])||0),0):0;
  return {date:new Date(date.getFullYear(),date.getMonth(),1),amount,source:last?Number(String(last[0]).split('-')[1])+'월 말 현재 잔액':'전월 확정 잔액 미입력'};
@@ -1230,8 +1244,25 @@ function renderDailyCumulative(){
   var num=function(v){if(v==null||String(v).trim()==='')return null;var x=String(v).replace(/[₩,%\s]/g,'').replace(/,/g,'');var neg=/^\(.*\)$/.test(x);x=x.replace(/[()]/g,'');var n=parseFloat(x);return isNaN(n)?null:(neg?-n:n)};
   var dateFlexible=function(v){var z=normalizeDate(v),m=z.match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?new Date(+m[1],+m[2]-1,+m[3]):null};
   var norm=function(v){return String(v||'').replace(/\s/g,'').toLowerCase()},sum=function(arr,fn){return arr.reduce(function(t,x){return t+fn(x)},0)};
-  var now=reportToday(),end=addDays(now,-1);
-  var openingInfo=getSimulationOpening(),openingBalance=meetingEvalOpeningIncluded?openingInfo.amount:0;
+  var period=weeklyCashPeriod(reportToday(),weeklyCashMonth),end=period.end;
+  var openingInfo=getSimulationOpening(period.date),openingBalance=meetingEvalOpeningIncluded?openingInfo.amount:0;
+  const monthTabs=document.getElementById('weeklyCashMonths');
+  const visibleMonth=period.date.getMonth()+1;
+  monthTabs.classList.toggle('hidden',!period.december);
+  monthTabs.querySelectorAll('button').forEach(button=>{
+    const month=Number(button.dataset.cashMonth),active=month===visibleMonth;
+    button.classList.toggle('active',active);
+    button.setAttribute('aria-pressed',String(active));
+    button.onclick=()=>{
+      if(month===visibleMonth)return;
+      weeklyCashMonth=month;
+      renderDailyCumulative();
+    };
+  });
+  const basis=document.getElementById('weeklyCashBasis');
+  basis.textContent=end<period.date
+    ?`${visibleMonth}월 데이터 준비 중`
+    :`${visibleMonth}월 현금수지 · ${end.getMonth()+1}/${end.getDate()} 기준`;
   var start=new Date(end);start.setDate(start.getDate()-6);var month=openingInfo.date.getMonth()+1,year=openingInfo.date.getFullYear(),mk=String(year).slice(2)+'-'+pad2(month),dim=new Date(year,month,0).getDate();
   var planRow=meetingEvalPlanValues.slice(1).find(function(r){return String(r[0]||'').trim()===mk})||[];
   var capitalDatePrefix=year+'-'+pad2(month)+'-';
@@ -1243,7 +1274,7 @@ function renderDailyCumulative(){
   var headers=(meetingEvalDailyValues[0]||[]).map(norm),idx=function(names,fallback){var aliases=names.map(norm),i=headers.findIndex(function(h){return aliases.includes(h)});if(i<0)i=headers.findIndex(function(h){return aliases.some(function(a){return h.includes(a)})});return i>=0?i:fallback};
   var col={date:idx(['날짜','일자'],0),revenue:idx(['전체매출','전체매출액','매출'],1),settlement:idx(['전체정산','전체정산액','정산'],2),ownNaver:idx(['자사+네이버 일평균매출','자사+네이버매출'],3),ownNaverSettlement:idx(['자사+네이버 일평균정산','자사+네이버정산'],4),expectedMonthlySettlement:idx(['예상 월정산','예상월정산'],5),actualMonthlySettlement:idx(['실제 월정산','실제월정산'],6),monthlySettlementNote:idx(['월정산 특이사항','월정산비고'],7),expectedOtherRevenue:idx(['예상 기타매출(B2B등)','예상기타매출'],8),actualOtherRevenue:idx(['실제 기타매출(B2B등)','실제기타매출'],9),ad:idx(['통합일평균광고비','통합 광고비','광고비'],10),adCharge:idx(['통합일평균광고충전','통합 광고충전','광고충전'],11),expOrder:idx(['예상발주비'],12),order:idx(['실제발주비'],13),orderNote:idx(['발주비 특이사항','발주비비고'],14),expFixed:idx(['예상고정비'],15),fixed:idx(['실제고정비'],16),fixedNote:idx(['고정비 특이사항','고정비비고'],17),expVariable:idx(['예상변동비'],18),variable:idx(['실제변동비'],19),expRepay:idx(['예상상환비','예상 상환비'],21),repay:idx(['실제상환비','실제 상환비'],22),expectedOtherIncome:idx(['예상기타수입'],24),actualOtherIncome:idx(['실제기타수입'],25),otherIncomeNote:idx(['기타수입 특이사항'],26)};
   var rows=meetingEvalDailyValues.slice(1).map(function(r){var o={date:dateFlexible(r[col.date])};Object.keys(col).filter(function(k){return k!=='date'}).forEach(function(k){o[k]=k.endsWith('Note')?String(r[col[k]]||'').trim():num(r[col[k]])});return o}).filter(function(r){return r.date});
-  var cutoff=new Date(now);cutoff.setDate(cutoff.getDate()-1);cutoff.setHours(0,0,0,0);
+  var cutoff=end;
   var full=rows.filter(function(r){return r.date.getFullYear()===year&&r.date.getMonth()===month-1}),candidates=full.filter(function(r){return r.date<=cutoff});
   var actual=candidates.filter(function(r){return ['revenue','settlement','ownNaver','ownNaverSettlement','ad','adCharge','order','fixed','variable','actualOtherIncome'].some(function(k){return r[k]!=null})});
   var preparing=cutoff<new Date(year,month-1,1);
@@ -1263,7 +1294,7 @@ function renderDailyCumulative(){
   controlRow.querySelectorAll('.cash-mode-tabs button').forEach(function(button){button.onclick=function(){meetingEvalOpeningIncluded=button.dataset.opening==='include';renderDailyCumulative()}});
   // 입금일은 매출데이터 M열만 사용한다. 미입력 시 날짜별 누적에 차입금을 더하지 않는다.
   $('evalDateBadge').innerHTML='<span>기준 '+month+'/1 ~ '+(actual.length?md(latest):'—')+'</span><span class="eval-status">'+(complete?'데이터 입력 완료':'데이터 미입력')+'</span>';
-  $('evalDateBadge').classList.toggle('missing',!complete);$('evalDataWrap').classList.toggle('data-missing',!complete);$('evalDataMessage').textContent=md(cutoff)+' 데이터 입력 시 평가지표가 노출됩니다.';$('evalPeriodSub').textContent=month+'/1~'+md(cutoff)+' 전일까지 입력 완료된 데이터 기준';
+  $('evalDateBadge').classList.toggle('missing',!complete);$('evalDataWrap').classList.toggle('data-missing',!complete);$('evalDataMessage').textContent=md(cutoff)+' 데이터 입력 시 평가지표가 노출됩니다.';$('evalPeriodSub').textContent=month+'/1~'+md(cutoff)+' 입력 데이터 기준';
   var overlayTitle=root.querySelector('#evalDataOverlay .eval-data-message b');if(overlayTitle)overlayTitle.textContent=preparing?month+'월 데이터 준비중':'데이터 미입력';
   if(preparing){
     $('evalDateBadge').innerHTML='<span>'+month+'월 데이터 준비중</span><span class="eval-status">데이터 미입력</span>';
@@ -1744,8 +1775,28 @@ render=function(){requestedRender();let s=DATA.sales,m=RR.end.getMonth()+1;
  if(s){let prior=s.priorSum/7,cur=s.currentSum/7;$('kWeekSalesMeta').innerHTML=`전주 일평균 <b>${fmtWon(prior)}</b> · 전주 대비 <b class="${cur>=prior?'up':'down'}">${fmtPct(pct(cur,prior))}</b>`;let total=s.latestMtd,days=s.latestDate.getDate();$('kTotalAvg').textContent=fmtMoney(total/days);$('kTotalAvgMeta').textContent=`${m}/1~${md(s.latestDate)} · ${days}일 기준`;$('kMtd').textContent=fmtMoney(total);$('kMtdMeta').textContent=`${m}/1~${md(s.latestDate)} 누적 · 전체 플랫폼`;}
 };
 $('kMtdCard').before($('kTotalAvgCard'));
-openAdRatioDetail=function(){let s=DATA.sales,a=DATA.ads;if(!s||!a)return;let end=RR.end,rows=s.monthAll.filter(r=>r.date<=end),ads=a.monthAll.filter(r=>r.date<=end),sales=sum(rows,r=>r.total),ad=sum(ads,r=>r.ad),ratio=sales?ad/sales*100:null;
- openDetailModal(`${RR.end.getMonth()+1}월 누적 매출액 대비 광고비`,`${RR.end.getMonth()+1}/1~${md(end)} · 어제까지 집계 기준`,`<div class="detail-actions">${blackFridayButton('ratio')}</div>`+statCard('매출액 대비 광고비',ratio==null?'—':ratio.toFixed(1)+'%','월 누적 전체 광고비 ÷ 월 누적 전체 매출'),()=>draw('detailChart','bar',['월 누적 전체 매출','월 누적 전체 광고비'],[{label:'금액',data:[sales,ad],backgroundColor:['#6c7bff','#34d399'],borderRadius:8}],{money:true,valueLabels:true,legend:false}));
+function adRatioMonthButtons(active=''){
+  const currentMonth=RR.end.getMonth()+1;
+  const button=(view,label)=>`<button type="button" class="btn${active===view?' active':''}" data-ad-ratio-month="${view}" aria-pressed="${active===view}">${label}</button>`;
+  const isNovember=RR.end.getFullYear()===2026&&currentMonth===11;
+  return (isNovember?'':button('current',`${currentMonth}월`))+button('november','11월');
+}
+openAdRatioDetail=function(eventOrMonth){
+  const s=DATA.sales,a=DATA.ads;
+  if(!s||!a)return;
+  const november=eventOrMonth==='november'||(RR.end.getFullYear()===2026&&RR.end.getMonth()===10);
+  const start=november?new Date(2026,10,1):new Date(RR.end.getFullYear(),RR.end.getMonth(),1);
+  const end=november?new Date(Math.min(RR.end,new Date(2026,10,30))):RR.end;
+  const range={start,end},month=start.getMonth()+1;
+  const rows=november?s.days.filter(r=>inRange(r.date,range)):s.monthAll;
+  const ads=november?a.allRecent.filter(r=>inRange(r.date,range)):a.monthAll;
+  const sales=sum(rows,r=>r.total),ad=sum(ads,r=>r.ad);
+  const ratio=sales&&ads.some(r=>r.hasAd)?ad/sales*100:null;
+  const period=end<start?'집계 기간 전':`${md(start)}~${md(end)} · ${end.getDate()===new Date(end.getFullYear(),end.getMonth()+1,0).getDate()?'월 전체':'어제까지 집계 기준'}`;
+  openDetailModal(`${month}월 누적 매출액 대비 광고비`,period,
+    `<div class="detail-actions">${adRatioMonthButtons(november?'november':'current')}${blackFridayButton('ratio')}</div>`+
+    statCard('매출액 대비 광고비',ratio==null?'—':ratio.toFixed(1)+'%','월 누적 전체 광고비 ÷ 월 누적 전체 매출'),
+    ()=>draw('detailChart','bar',['월 누적 전체 매출','월 누적 전체 광고비'],[{label:'금액',data:[rows.length?sales:null,ads.some(r=>r.hasAd)?ad:null],backgroundColor:['#6c7bff','#34d399'],borderRadius:8}],{money:true,valueLabels:true,legend:false}));
 };
 $('kAdRatioCard').onclick=openAdRatioDetail;
 function blackFridayRange(){
@@ -1789,7 +1840,7 @@ function blackFridaySalesReport(metric,key='total'){
       draw:id=>draw(id,'doughnut',channels.map(([label])=>label),[{label:'매출 비중',data:values,backgroundColor:channels.map(([, ,color])=>color),borderWidth:0}],{legend:true,pieLabels:true})};
   }
   const mean=total/days,label=key==='total'?'전체 플랫폼':'자사몰+네이버';
-  return {sub,stats:statCard(`${label} 매출 일평균`,fmtWon(mean),`누적 매출 ÷ 입력된 ${days}일`),
+  return {sub,stats:statCard(`${label} 매출 일평균`,fmtWon(mean),`누적 매출 ÷ 입력된 ${days}일`)+statCard('블랙프라이데이 누적 매출',fmtWon(total)),
     draw:id=>draw(id,'bar',rows.map(r=>md(r.date)),[{label,data:rows.map(r=>r[key]),backgroundColor:'#6c7bff',borderRadius:5}],
       {money:true,valueLabels:true,legend:false,averageLine:mean,averageLabel:'행사 일평균',averageMoney:true})};
 }
@@ -1799,14 +1850,18 @@ const blackFridayDetails={
   ratio:['전체 매출액 대비 광고비',openAdRatioDetail]
 };
 $('detailModalBody').addEventListener('click',event=>{
+  const monthButton=event.target.closest('[data-ad-ratio-month]');
+  if(monthButton){openAdRatioDetail(monthButton.dataset.adRatioMonth);return;}
   const button=event.target.closest('[data-black-friday-detail]');
   if(!button)return;
-  const [title,openDefault]=blackFridayDetails[button.dataset.blackFridayDetail];
-  const report=blackFridaySalesReport(button.dataset.blackFridayDetail);
+  const metric=button.dataset.blackFridayDetail;
+  const [title,openDefault]=blackFridayDetails[metric];
+  const report=blackFridaySalesReport(metric);
+  const periodButtons=metric==='ratio'?adRatioMonthButtons():'<button type="button" class="btn" id="blackFridayBack">기본 보기</button>';
   openDetailModal(`블랙프라이데이 ${title}`,report.sub,
-    `<div class="detail-actions"><button type="button" class="btn" id="blackFridayBack">기본 보기</button><button type="button" class="btn active" aria-pressed="true">블랙프라이데이 데이터 보기</button></div><div class="detail-stats">${report.stats}</div>`,
+    `<div class="detail-actions">${periodButtons}<button type="button" class="btn active" aria-pressed="true">블랙프라이데이 데이터 보기</button></div><div class="detail-stats">${report.stats}</div>`,
     ()=>report.draw('detailChart'));
-  $('blackFridayBack').onclick=openDefault;
+  if(metric!=='ratio')$('blackFridayBack').onclick=openDefault;
 });
 
 function renderEmptyBlackFridayProduct(source){
