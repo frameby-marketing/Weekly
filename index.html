@@ -259,6 +259,10 @@ body.presentation-mode #cashReportSection .cash-report-card{padding:24px}body.pr
 .b2b-comparison-table table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .b2b-comparison-table th,.b2b-comparison-table td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-size:13px}
 .b2b-comparison-table th:first-child{text-align:left}
+.b2b-comparison-table .b2b-negative{color:var(--red);font-weight:800}
+.detail-chart-canvas{position:relative;width:100%;height:100%}
+#detailChartWrap.b2b-monthly-chart{overflow-x:auto;overflow-y:hidden}
+.b2b-monthly-chart .detail-chart-canvas{min-width:760px}
 .weekly-b2b-pipeline{display:grid;gap:14px}
 .weekly-b2b-project{border:1px solid var(--line);background:var(--panel2);border-radius:14px;padding:18px;min-width:0}
 .weekly-b2b-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:17px}
@@ -449,7 +453,7 @@ body.presentation-mode .presentation-cover .cover-title-date{font-size:clamp(24p
   <div class="modal-card">
     <div class="modal-head"><div><h2 id="detailModalTitle">상세 데이터</h2><small id="detailModalSub">최신 입력 데이터 기준</small></div><button type="button" class="btn" id="detailModalClose">닫기</button></div>
     <div id="detailModalBody"></div>
-    <div id="detailChartWrap" class="chart xl hidden"><canvas id="detailChart"></canvas></div>
+    <div id="detailChartWrap" class="chart xl hidden"><div class="detail-chart-canvas"><canvas id="detailChart"></canvas></div></div>
   </div>
 </div>
 
@@ -886,6 +890,23 @@ const valueLabelPlugin={id:'valueLabelPlugin',afterDatasetsDraw(chart,args,opts)
   if(opts.pointLabels){
     chart.data.datasets.forEach((ds,di)=>{ctx.fillStyle=ds.borderColor||'#fff';ctx.font='800 14px Pretendard';ctx.textAlign='center';chart.getDatasetMeta(di).data.forEach((pt,i)=>{let v=ds.data[i];if(v!=null)ctx.fillText(Math.round(v/10000).toLocaleString()+'만',pt.x,pt.y-(di*18+12))})})
   }
+  if(opts.moneyBarLabels){
+    const monthly=opts.moneyBarLabels==='monthly';
+    ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--text').trim();
+    ctx.font=monthly?'800 11px Pretendard, sans-serif':'800 16px Pretendard, sans-serif';
+    ctx.textAlign='center';ctx.textBaseline='bottom';
+    chart.data.datasets.forEach((dataset,index)=>{
+      if(!chart.isDatasetVisible(index))return;
+      chart.getDatasetMeta(index).data.forEach((bar,i)=>{
+        const amount=dataset.data[i];
+        if(amount==null)return;
+        const label=monthly?(amount===0?'0':fmtMoney(amount)):fmtWon(amount);
+        const half=ctx.measureText(label).width/2;
+        const x=Math.max(half+3,Math.min(chart.width-half-3,bar.x));
+        ctx.fillText(label,x,Math.min(bar.y,bar.base)-7-(monthly?index*13:0));
+      });
+    });
+  }
   if(opts.rawBarLabels){
     ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--text').trim();ctx.font='800 14px Pretendard';ctx.textAlign='center';
     chart.getDatasetMeta(0).data.forEach((bar,i)=>{let v=chart.data.datasets[0].data[i];if(v==null)return;ctx.fillText(Number(v).toLocaleString('ko-KR',{maximumFractionDigits:1}),bar.x,bar.y-10)})
@@ -964,7 +985,7 @@ function draw(id,type,labels,datasets,opt={}){
   if(charts[id])charts[id].destroy();
   let cs=getComputedStyle(document.documentElement),text=cs.getPropertyValue('--sub').trim(),line=cs.getPropertyValue('--line').trim();
   let hasAverage=opt.averageLine!=null||opt.recentAverageLine!=null,labelPadding=opt.barLabels||opt.pointLabels||opt.rawBarLabels||opt.rateLabels||opt.multiPointLabels;
-  charts[id]=new Chart($(id),{type,data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:(hasAverage&&!opt.averageInline)||opt.cornerLabel?82:(labelPadding?58:12)}},plugins:{valueLabelPlugin:{barLabels:!!opt.valueLabels,largeValueLabels:!!opt.largeValueLabels,pointLabels:!!opt.pointValueLabels,rawBarLabels:!!opt.rawBarLabels,rateLabels:!!opt.rateLabels,multiPointLabels:!!opt.multiPointLabels,multiPointPercent:!!opt.multiPointPercent,averageLine:opt.averageLine,averageLabel:opt.averageLabel,averagePercent:!!opt.averagePercent,averageMoney:!!opt.averageMoney,averageInline:!!opt.averageInline,recentAverageLine:opt.recentAverageLine,recentAveragePercent:!!opt.recentAveragePercent,recentAverageMoney:!!opt.recentAverageMoney,pieLabels:!!opt.pieLabels,productPieLabels:!!opt.productPieLabels,benchmarkLine:opt.benchmarkLine,cornerLabel:opt.cornerLabel},legend:{display:opt.legend!==false,labels:{color:text,boxWidth:13,font:{size:14,weight:'700'}}},tooltip:{callbacks:{label:c=>opt.money?`${c.dataset.label}: ${fmtMoney(c.raw)}`:opt.percent?`${c.dataset.label}: ${Number(c.raw).toFixed(2)}%`:`${c.dataset.label}: ${c.raw}`}}},scales:['doughnut','pie'].includes(type)?{}:{x:{ticks:{color:text,font:{size:13,weight:'700'}},grid:{display:false}},y:{beginAtZero:opt.yMin==null,min:opt.yMin,max:opt.yMax,ticks:{color:text,font:{size:12,weight:'700'},callback:v=>opt.money?(Math.abs(v)>=1e8?(v/1e8).toFixed(1)+'억':Math.round(v/1e4)+'만'):opt.percent?v+'%':v},grid:{color:line}}}}})
+  charts[id]=new Chart($(id),{type,data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:(hasAverage&&!opt.averageInline)||opt.cornerLabel?82:(labelPadding?58:opt.moneyBarLabels?32:12)}},plugins:{valueLabelPlugin:{barLabels:!!opt.valueLabels,moneyBarLabels:opt.moneyBarLabels,largeValueLabels:!!opt.largeValueLabels,pointLabels:!!opt.pointValueLabels,rawBarLabels:!!opt.rawBarLabels,rateLabels:!!opt.rateLabels,multiPointLabels:!!opt.multiPointLabels,multiPointPercent:!!opt.multiPointPercent,averageLine:opt.averageLine,averageLabel:opt.averageLabel,averagePercent:!!opt.averagePercent,averageMoney:!!opt.averageMoney,averageInline:!!opt.averageInline,recentAverageLine:opt.recentAverageLine,recentAveragePercent:!!opt.recentAveragePercent,recentAverageMoney:!!opt.recentAverageMoney,pieLabels:!!opt.pieLabels,productPieLabels:!!opt.productPieLabels,benchmarkLine:opt.benchmarkLine,cornerLabel:opt.cornerLabel},legend:{display:opt.legend!==false,labels:{color:text,boxWidth:13,font:{size:14,weight:'700'}}},tooltip:{callbacks:{label:c=>opt.money?`${c.dataset.label}: ${fmtMoney(c.raw)}`:opt.percent?`${c.dataset.label}: ${Number(c.raw).toFixed(2)}%`:`${c.dataset.label}: ${c.raw}`}}},scales:['doughnut','pie'].includes(type)?{}:{x:{ticks:{color:text,font:{size:13,weight:'700'}},grid:{display:false}},y:{beginAtZero:opt.yMin==null,min:opt.yMin,max:opt.yMax,ticks:{color:text,font:{size:12,weight:'700'},callback:v=>opt.money?(Math.abs(v)>=1e8?(v/1e8).toFixed(1)+'억':Math.round(v/1e4)+'만'):opt.percent?v+'%':v},grid:{color:line}}}}})
 }
 
 const PRODUCT_PRICE_CHANGES = {
@@ -1064,22 +1085,19 @@ if($('salesModal')) $('salesModal').onclick=e=>{if(e.target.id==='salesModal')$(
 
 function openDetailModal(title,sub,body,chartFn=null){
   $('detailModalTitle').textContent=title;$('detailModalSub').textContent=sub||'최신 입력 데이터 기준';$('detailModalBody').innerHTML=body||'';
-  $('detailModal').classList.toggle('ratio-detail',title==='월별 광고비/매출액');let wrap=$('detailChartWrap');wrap.classList.toggle('hidden',!chartFn);$('detailModal').classList.remove('hidden');syncModalCenter();
+  $('detailModal').classList.toggle('ratio-detail',title==='월별 광고비/매출액');let wrap=$('detailChartWrap');wrap.classList.toggle('hidden',!chartFn);wrap.classList.remove('b2b-monthly-chart');$('detailModal').classList.remove('hidden');syncModalCenter();
   if(chartFn)setTimeout(chartFn,20);
 }
 function statCard(t,v,s=''){return `<div class="detail-stat"><div class="t">${t}</div><div class="v">${v}</div>${s?`<div class="s">${s}</div>`:''}</div>`}
 function b2bYearComparison(rows,today){
   const end=new Date(Math.min(today,new Date(2026,11,31)));
-  const priorEnd=new Date(2025,end.getMonth(),end.getDate());
   const monthly={2025:Array(12).fill(0),2026:Array(12).fill(0)};
-  let samePeriod2025=0;
   for(const row of rows){
     const year=row.date.getFullYear();
     if(row.confirm!=='확정'||!monthly[year]||(year===2026&&row.date>end))continue;
     monthly[year][row.date.getMonth()]+=row.amount;
-    if(year===2025&&row.date<=priorEnd)samePeriod2025+=row.amount;
   }
-  return {end,priorEnd,monthly,samePeriod2025};
+  return {end,monthly};
 }
 function openB2BComparison(view='cumulative'){
   const title='2025·2026 B2B 확정 금액 비교';
@@ -1089,27 +1107,31 @@ function openB2BComparison(view='cumulative'){
     openDetailModal(title,source,`<div class="empty">${message}</div>`);
     return;
   }
-  const {end,priorEnd,monthly,samePeriod2025}=b2bYearComparison(DATA.ops.b2b,reportToday());
+  const {end,monthly}=b2bYearComparison(DATA.ops.b2b,reportToday());
   const currentTotal=sum(monthly[2026]),priorTotal=sum(monthly[2025]);
   const tabs=`<div class="detail-actions">${[['cumulative','누적 비교'],['monthly','월별 비교']].map(([key,label])=>`<button type="button" class="btn ${key===view?'active':''}" data-b2b-comparison="${key}" aria-pressed="${key===view}">${label}</button>`).join('')}</div>`;
   const signed=value=>(value>0?'+':'')+fmtWon(value);
-  let labels,prior,current,table;
+  const drawComparison=(labels,datasets,monthlyView=false)=>()=>draw('detailChart','bar',labels,datasets,{
+    money:true,moneyBarLabels:monthlyView?'monthly':'cumulative',legend:monthlyView
+  });
+  const subtitle=`${source} · 2026년 ${md(end)}까지 반영`;
+  const year2025={label:'2025년',backgroundColor:'#8492a8',borderRadius:4};
+  const year2026={label:'2026년',backgroundColor:'#6c7bff',borderRadius:4};
   if(view==='cumulative'){
-    labels=['동월·동일자 누적','2025 연간 · 2026 현재'];
-    prior=[samePeriod2025,priorTotal];
-    current=[currentTotal,currentTotal];
-    table=labels.map((label,i)=>`<tr><th scope="row">${label}</th><td>${fmtWon(prior[i])}<br><small>1/1~${i===0?md(priorEnd):'12/31'}</small></td><td>${fmtWon(current[i])}<br><small>1/1~${md(end)}</small></td><td>${signed(current[i]-prior[i])}</td></tr>`).join('');
-  }else{
-    labels=monthly[2025].map((_,i)=>`${i+1}월`);
-    prior=monthly[2025];
-    current=monthly[2026].map((amount,i)=>i<=end.getMonth()?amount:null);
-    table=labels.map((label,i)=>`<tr><th scope="row">${label}</th><td>${fmtWon(prior[i])}</td><td>${fmtWon(current[i])}</td><td>${current[i]===null?'—':signed(current[i]-prior[i])}</td></tr>`).join('');
+    const body=tabs+`<div class="detail-stats">${statCard('2025년 연간',fmtWon(priorTotal),'1/1~12/31')}${statCard('2026년 현재',fmtWon(currentTotal),`1/1~${md(end)}`)}</div>`;
+    const series={label:'확정 금액',data:[priorTotal,currentTotal],backgroundColor:[year2025.backgroundColor,year2026.backgroundColor],borderRadius:4,maxBarThickness:120};
+    openDetailModal(title,subtitle,body,drawComparison(['2025년 연간','2026년 현재'],[series]));
+    return;
   }
+  const labels=monthly[2025].map((_,i)=>`${i+1}월`);
+  const prior=monthly[2025],current=monthly[2026].map((amount,i)=>i<=end.getMonth()?amount:null);
+  const table=labels.map((label,i)=>{
+    const difference=current[i]===null?null:current[i]-prior[i];
+    return `<tr><th scope="row">${label}</th><td>${fmtWon(prior[i])}</td><td>${fmtWon(current[i])}</td><td${difference<0?' class="b2b-negative"':''}>${difference===null?'—':signed(difference)}</td></tr>`;
+  }).join('');
   const body=tabs+`<div class="b2b-comparison-table"><table><thead><tr><th scope="col">비교 기간</th><th scope="col">2025년</th><th scope="col">2026년</th><th scope="col">차이</th></tr></thead><tbody>${table}</tbody></table></div>`;
-  openDetailModal(title,`${source} · 2026년 ${md(end)}까지 반영`,body,()=>draw('detailChart','bar',labels,[
-    {label:'2025년',data:prior,backgroundColor:'#8492a8',borderRadius:4},
-    {label:'2026년',data:current,backgroundColor:'#6c7bff',borderRadius:4}
-  ],{money:true}));
+  openDetailModal(title,subtitle,body,drawComparison(labels,[{...year2025,data:prior},{...year2026,data:current}],true));
+  $('detailChartWrap').classList.add('b2b-monthly-chart');
 }
 $('b2bComparisonButton').onclick=()=>openB2BComparison();
 $('detailModalBody').addEventListener('click',event=>{
