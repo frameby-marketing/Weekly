@@ -254,6 +254,11 @@ body.presentation-mode #cashReportSection .cash-report-card{padding:24px}body.pr
 </style>
 <style>
 /* Weekly B2B pipeline — source: Operation dashboard */
+.b2b-comparison-actions{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.b2b-comparison-table{overflow-x:auto;margin:10px 0}
+.b2b-comparison-table table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.b2b-comparison-table th,.b2b-comparison-table td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-size:13px}
+.b2b-comparison-table th:first-child{text-align:left}
 .weekly-b2b-pipeline{display:grid;gap:14px}
 .weekly-b2b-project{border:1px solid var(--line);background:var(--panel2);border-radius:14px;padding:18px;min-width:0}
 .weekly-b2b-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:17px}
@@ -370,7 +375,7 @@ body.presentation-mode .presentation-cover .cover-title-date{font-size:clamp(24p
     </section>
 
 
-    <section class="card span12"><div class="head"><div><h2>B2B 진행단계 파이프라인</h2><small>확정 건은 출고 월과 관계없이 정산완료 전까지 표시</small></div><span class="badge" id="b2bCount">—</span></div><div class="weekly-b2b-pipeline" id="b2bIssues"><div class="empty">데이터 로딩 중...</div></div></section>
+    <section class="card span12"><div class="head"><div><h2>B2B 진행단계 파이프라인</h2><small>확정 건은 출고 월과 관계없이 정산완료 전까지 표시</small></div><div class="b2b-comparison-actions"><span class="badge" id="b2bCount">—</span><button type="button" class="btn" id="b2bComparisonButton">확정 금액 비교 상세보기</button></div></div><div class="weekly-b2b-pipeline" id="b2bIssues"><div class="empty">데이터 로딩 중...</div></div></section>
 
     <section class="span12" id="weeklyCashSection" aria-label="월별 자금수지 현황">
       <div class="head"><div><h2>월별 자금수지 현황</h2><small id="weeklyCashBasis">어제까지 누적 · 자금수지 시뮬레이션 기준</small></div>
@@ -656,11 +661,19 @@ async function loadPOStock(){
     catch(privateError){throw new Error('재고 조회 실패: '+privateError.message+' / 공개 CSV: '+publicError.message)}
   }
 }
+function b2bOrderDate(value){
+  const date=String(value??'').trim().replace(/^(\d{2,4})년\s*(\d{1,2})월\s*(\d{1,2})일?$/, '$1-$2-$3');
+  return dateFlexible(date,2026);
+}
+async function loadB2BRows(){
+  try{return await apiValues(CFG.b2bId,"'B2B 현황'!B5:Z");}
+  catch{return parseCSV(await publicCSV(CFG.b2bId,'B2B 현황','&range=B5:Z'));}
+}
 async function loadOps(){
   setSource('srcOps','loading','로딩');
   const results=await Promise.allSettled([
     publicCSV(CFG.poId,'타임라인'),
-    publicCSV(CFG.b2bId,'B2B 현황','&range=B5:Z'),
+    loadB2BRows(),
     loadPOStock(),
     apiValues(CFG.inventoryId,"'입고_예정'!A:J",false)
   ]);
@@ -675,9 +688,9 @@ async function loadOps(){
     }}).filter(x=>x.date&&['신','추','요','기'].includes(x.type));
   }
   if(b2bResult.status==='fulfilled'){
-    const br=parseCSV(b2bResult.value),bh=(br[0]||[]).map(x=>String(x).trim());
+    const br=b2bResult.value,bh=(br[0]||[]).map(x=>String(x).trim());
     b2b=br.slice(1).map(r=>{let o={};bh.forEach((h,i)=>o[h]=r[i]||'');return{
-      date:dateFlexible(o['일자'],2026),company:String(o['기업명']||'').trim(),
+      date:b2bOrderDate(o['일자']),company:String(o['기업명']||'').trim(),
       product:String(o['제품명']||'').trim(),confirm:String(o['고객사 컨펌현황']||'').trim(),
       production:String(o['제작현황']||'').trim(),delivery:String(o['납품현황']||'').trim(),
       shippingDate:String(o['출고 예정일']||'').trim(),
@@ -686,7 +699,7 @@ async function loadOps(){
     }}).filter(x=>x.date);
   }
   let incoming=incomingResult.status==='fulfilled'?incomingResult.value.slice(1).map(r=>({name:String(r[1]??'').trim(),option:String(r[2]??'').trim(),qty:num(r[4]),date:dateFlexible(r[5],2026)})).filter(x=>x.name&&x.date):[];
-  DATA.ops={po,b2b,stockItems,incoming,incomingError:incomingResult.status==='rejected',errors:results.map((r,i)=>r.status==='rejected'?['발주','B2B','재고','입고 예정'][i]+': '+r.reason.message:null).filter(Boolean)};
+  DATA.ops={po,b2b,b2bError:b2bResult.status==='rejected',stockItems,incoming,incomingError:incomingResult.status==='rejected',errors:results.map((r,i)=>r.status==='rejected'?['발주','B2B','재고','입고 예정'][i]+': '+r.reason.message:null).filter(Boolean)};
   if(DATA.ops.errors.length){console.error('운영 데이터 일부 조회 실패',DATA.ops.errors);setSource('srcOps','err','일부 오류');}
   else setSource('srcOps','ok','정상');
 }
@@ -1055,6 +1068,54 @@ function openDetailModal(title,sub,body,chartFn=null){
   if(chartFn)setTimeout(chartFn,20);
 }
 function statCard(t,v,s=''){return `<div class="detail-stat"><div class="t">${t}</div><div class="v">${v}</div>${s?`<div class="s">${s}</div>`:''}</div>`}
+function b2bYearComparison(rows,today){
+  const end=new Date(Math.min(today,new Date(2026,11,31)));
+  const priorEnd=new Date(2025,end.getMonth(),end.getDate());
+  const monthly={2025:Array(12).fill(0),2026:Array(12).fill(0)};
+  let samePeriod2025=0;
+  for(const row of rows){
+    const year=row.date.getFullYear();
+    if(row.confirm!=='확정'||!monthly[year]||(year===2026&&row.date>end))continue;
+    monthly[year][row.date.getMonth()]+=row.amount;
+    if(year===2025&&row.date<=priorEnd)samePeriod2025+=row.amount;
+  }
+  return {end,priorEnd,monthly,samePeriod2025};
+}
+function openB2BComparison(view='cumulative'){
+  const title='2025·2026 B2B 확정 금액 비교';
+  const source='B2B 현황 시트 · 고객사 컨펌현황이 확정인 건 · 일자 기준 · VAT 포함';
+  if(!DATA.ops||DATA.ops.b2bError){
+    const message=DATA.ops?'B2B 데이터를 불러오지 못했습니다. 대시보드를 새로고침해 주세요.':'B2B 데이터 로딩 중입니다.';
+    openDetailModal(title,source,`<div class="empty">${message}</div>`);
+    return;
+  }
+  const {end,priorEnd,monthly,samePeriod2025}=b2bYearComparison(DATA.ops.b2b,reportToday());
+  const currentTotal=sum(monthly[2026]),priorTotal=sum(monthly[2025]);
+  const tabs=`<div class="detail-actions">${[['cumulative','누적 비교'],['monthly','월별 비교']].map(([key,label])=>`<button type="button" class="btn ${key===view?'active':''}" data-b2b-comparison="${key}" aria-pressed="${key===view}">${label}</button>`).join('')}</div>`;
+  const signed=value=>(value>0?'+':'')+fmtWon(value);
+  let labels,prior,current,table;
+  if(view==='cumulative'){
+    labels=['동월·동일자 누적','2025 연간 · 2026 현재'];
+    prior=[samePeriod2025,priorTotal];
+    current=[currentTotal,currentTotal];
+    table=labels.map((label,i)=>`<tr><th scope="row">${label}</th><td>${fmtWon(prior[i])}<br><small>1/1~${i===0?md(priorEnd):'12/31'}</small></td><td>${fmtWon(current[i])}<br><small>1/1~${md(end)}</small></td><td>${signed(current[i]-prior[i])}</td></tr>`).join('');
+  }else{
+    labels=monthly[2025].map((_,i)=>`${i+1}월`);
+    prior=monthly[2025];
+    current=monthly[2026].map((amount,i)=>i<=end.getMonth()?amount:null);
+    table=labels.map((label,i)=>`<tr><th scope="row">${label}</th><td>${fmtWon(prior[i])}</td><td>${fmtWon(current[i])}</td><td>${current[i]===null?'—':signed(current[i]-prior[i])}</td></tr>`).join('');
+  }
+  const body=tabs+`<div class="b2b-comparison-table"><table><thead><tr><th scope="col">비교 기간</th><th scope="col">2025년</th><th scope="col">2026년</th><th scope="col">차이</th></tr></thead><tbody>${table}</tbody></table></div>`;
+  openDetailModal(title,`${source} · 2026년 ${md(end)}까지 반영`,body,()=>draw('detailChart','bar',labels,[
+    {label:'2025년',data:prior,backgroundColor:'#8492a8',borderRadius:4},
+    {label:'2026년',data:current,backgroundColor:'#6c7bff',borderRadius:4}
+  ],{money:true}));
+}
+$('b2bComparisonButton').onclick=()=>openB2BComparison();
+$('detailModalBody').addEventListener('click',event=>{
+  const tab=event.target.closest('[data-b2b-comparison]');
+  if(tab)openB2BComparison(tab.dataset.b2bComparison);
+});
 function openMtdDetail(){if(MONTH_REPORT){openMonthlySalesDetail(false);return;}
   let s=DATA.sales;if(!s)return;let curMonth=RR.end.getMonth(),viewMonth=curMonth;
   function renderMonth(){
