@@ -259,6 +259,7 @@ body.presentation-mode #cashReportSection .cash-report-card{padding:24px}body.pr
 .b2b-comparison-table table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .b2b-comparison-table th,.b2b-comparison-table td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-size:13px}
 .b2b-comparison-table th:first-child{text-align:left}
+.b2b-comparison-table tfoot th,.b2b-comparison-table tfoot td{border-top:2px solid var(--line);background:var(--panel2);font-weight:800}
 .b2b-comparison-table .b2b-negative{color:var(--red);font-weight:800}
 .detail-chart-canvas{position:relative;width:100%;height:100%}
 #detailChartWrap.b2b-monthly-chart{overflow-x:auto;overflow-y:hidden}
@@ -903,7 +904,7 @@ const valueLabelPlugin={id:'valueLabelPlugin',afterDatasetsDraw(chart,args,opts)
         const label=monthly?(amount===0?'0':fmtMoney(amount)):fmtWon(amount);
         const half=ctx.measureText(label).width/2;
         const x=Math.max(half+3,Math.min(chart.width-half-3,bar.x));
-        ctx.fillText(label,x,Math.min(bar.y,bar.base)-7-(monthly?index*13:0));
+        ctx.fillText(label,x,Math.min(bar.y,bar.base)-(monthly?4+index*9:7));
       });
     });
   }
@@ -1129,7 +1130,9 @@ function openB2BComparison(view='cumulative'){
     const difference=current[i]===null?null:current[i]-prior[i];
     return `<tr><th scope="row">${label}</th><td>${fmtWon(prior[i])}</td><td>${fmtWon(current[i])}</td><td${difference<0?' class="b2b-negative"':''}>${difference===null?'—':signed(difference)}</td></tr>`;
   }).join('');
-  const body=tabs+`<div class="b2b-comparison-table"><table><thead><tr><th scope="col">비교 기간</th><th scope="col">2025년</th><th scope="col">2026년</th><th scope="col">차이</th></tr></thead><tbody>${table}</tbody></table></div>`;
+  const totalDifference=currentTotal-priorTotal;
+  const totals=`<tfoot><tr><th scope="row">TOTAL</th><td>${fmtWon(priorTotal)}</td><td>${fmtWon(currentTotal)}</td><td${totalDifference<0?' class="b2b-negative"':''}>${signed(totalDifference)}</td></tr></tfoot>`;
+  const body=tabs+`<div class="b2b-comparison-table"><table><thead><tr><th scope="col">비교 기간</th><th scope="col">2025년</th><th scope="col">2026년</th><th scope="col">차이</th></tr></thead><tbody>${table}</tbody>${totals}</table></div>`;
   openDetailModal(title,subtitle,body,drawComparison(labels,[{...year2025,data:prior},{...year2026,data:current}],true));
   $('detailChartWrap').classList.add('b2b-monthly-chart');
 }
