@@ -324,9 +324,12 @@ body.presentation-mode .presentation-cover .cover-title-date{font-size:clamp(24p
 </style><style>
 .incoming-section{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}.incoming-section h3{font-size:15px;margin:0 0 10px}.incoming-list{display:grid;gap:8px}.incoming-item{background:var(--panel2);border:1px solid var(--line);border-radius:11px}.incoming-item summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;font-size:12px}.incoming-item summary::-webkit-details-marker{display:none}.incoming-product{font-weight:800;overflow-wrap:anywhere}.incoming-meta{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap;text-align:right}.incoming-dday{color:var(--blue);font-weight:900;white-space:nowrap}.incoming-expand{color:var(--sub);font-size:11px;white-space:nowrap}.incoming-item[open] .incoming-expand{font-size:0}.incoming-item[open] .incoming-expand:after{content:'접기';font-size:11px}.incoming-options{padding:0 12px 10px}.incoming-option{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:8px 2px;font-size:11px;color:var(--sub)}.incoming-option b{color:var(--text)}@media(max-width:600px){.incoming-item summary{align-items:flex-start;flex-direction:column}.incoming-meta{justify-content:flex-start;text-align:left}}
 </style>
-<style>
-/* Weekly Report visual theme */
-html[data-theme="light"] {
+<style id="weeklyPalette">
+/* Shared Weekly dashboard palette. */
+:root {
+  --weekly-font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+html:root[data-theme="light"] {
   color-scheme: light;
   --bg: #f5f5f7;
   --panel: #fff;
@@ -335,9 +338,15 @@ html[data-theme="light"] {
   --text: #1d1d1f;
   --sub: #606068;
   --blue: #0066cc;
+  --green: #187740;
+  --red: #be252d;
+  --yellow: #896000;
+  --cyan: #007c93;
+  --weekly-accent-fill: #0066cc;
+  --weekly-on-accent: #fff;
   --shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 8px 24px rgb(0 0 0 / 4%);
 }
-html[data-theme="dark"] {
+html:root[data-theme="dark"] {
   color-scheme: dark;
   --bg: #101012;
   --panel: #1c1c1e;
@@ -346,12 +355,16 @@ html[data-theme="dark"] {
   --text: #f5f5f7;
   --sub: #adaeb6;
   --blue: #75baff;
+  --weekly-accent-fill: #0a84ff;
+  --weekly-on-accent: #080e16;
   --green: #30d158;
   --red: #ff6961;
   --yellow: #ffd60a;
   --cyan: #64d2ff;
   --shadow: 0 1px 2px rgb(0 0 0 / 20%), 0 8px 26px rgb(0 0 0 / 26%);
 }
+</style>
+<style>
 html[data-theme="dark"] .actions {
   padding: 4px;
   border: 1px solid var(--line);
@@ -390,7 +403,7 @@ html[data-theme="dark"] .presentation-toolbar {
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-family: var(--weekly-font);
   --radius: 22px;
 }
 body:not(.presentation-mode) .wrap { padding: 44px clamp(16px, 3vw, 48px) 56px; }
@@ -440,6 +453,127 @@ body:not(.presentation-mode) .grid > .card { padding: clamp(16px, 2vw, 26px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .btn, .kpi, .product-card { transition: none; }
+}
+</style>
+<style id="weeklyDetailStyles">
+/* Shared by Weekly dialogs and the cash-flow shadow root. */
+.modal {
+  background: rgb(16 16 20 / 48%);
+  backdrop-filter: blur(10px);
+}
+.modal .modal-card {
+  box-sizing: border-box;
+  width: min(1120px, 100%);
+  max-height: min(91dvh, 1000px);
+  padding: clamp(18px, 3vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 24px 80px rgb(0 0 0 / 22%);
+  font-family: inherit;
+  line-height: 1.5;
+  overscroll-behavior: contain;
+}
+.modal .modal-head {
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 22px;
+  padding-bottom: 17px;
+  border-bottom: 1px solid var(--line);
+}
+.modal .modal-head h2 {
+  margin: 0;
+  font-size: clamp(22px, 3vw, 34px);
+  font-weight: 700;
+  letter-spacing: -.045em;
+  line-height: 1.16;
+  overflow-wrap: anywhere;
+}
+.modal .modal-head small {
+  display: block;
+  margin-top: 7px;
+  color: var(--sub);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.modal .modal-head > .btn { flex-shrink: 0; }
+.modal .btn {
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel2);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.modal .btn:is(.active, .primary) {
+  background: var(--weekly-accent-fill);
+  color: var(--weekly-on-accent);
+  border-color: transparent;
+}
+.modal .btn:hover { border-color: var(--blue); }
+.modal :is(button, a, input, select):focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.modal :is(.product-toolbar, .modal-chart-toggle, .product-granularity, .sales-toggle, .detail-actions) {
+  gap: 8px;
+  row-gap: 8px;
+  flex-wrap: wrap;
+}
+.modal :is(.detail-stats, .stock-detail-list, .eval-comparison-grid, .profit-summary) { gap: 12px; }
+.modal .detail-stats { margin: 14px 0 20px; }
+.modal :is(.detail-stat, .stock-detail-card, .profit-summary-card, .eval-detail-visual, .cash-flow-panel, .stat, .product-price-change) {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel2);
+  color: var(--text);
+  box-shadow: none;
+  padding: clamp(12px, 2vw, 20px);
+}
+.modal .product-price-change { gap: 5px 14px; color: var(--sub); }
+.modal .detail-stat .v, .modal .stat strong {
+  margin: 4px 0;
+  font-size: clamp(19px, 2.4vw, 28px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.035em;
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+}
+.modal .detail-stat :is(.t, .s), .modal .stat :is(small, span) {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--sub);
+}
+.modal :is(.profit-formula-row, .stock-detail-row, .cash-flow-line) {
+  gap: 10px 16px;
+  border-color: var(--line);
+  font-size: 13px;
+}
+.modal :is(.profit-formula-row, .stock-detail-row, .cash-flow-line) b { font-variant-numeric: tabular-nums; }
+.modal .chart {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel2);
+}
+.modal table { font-variant-numeric: tabular-nums; }
+.modal table :is(th, td) { border-color: var(--line); line-height: 1.45; }
+.modal table th { background: var(--panel2); color: var(--sub); font-weight: 600; }
+.modal table tbody tr:hover { background: color-mix(in srgb, var(--blue) 6%, var(--panel)); }
+.modal :is(.eval-detail-bar, .cash-trend-bar) { border-radius: 8px 8px 3px 3px; }
+@media (max-width: 650px) {
+  .modal .modal-card { max-width: 100% !important; border-radius: 22px; }
+  .modal .detail-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .modal :is(.stock-detail-list, .eval-comparison-grid, .profit-summary) { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 360px) {
+  .modal .detail-stats { grid-template-columns: minmax(0, 1fr); }
 }
 </style>
 </head>
@@ -501,7 +635,7 @@ body:not(.presentation-mode) .grid > .card { padding: clamp(16px, 2vw, 26px); }
 
     <section class="card span12"><div class="head"><div><h2>B2B 진행단계 파이프라인</h2><small>확정 건은 출고 월과 관계없이 정산완료 전까지 표시</small></div><div class="b2b-comparison-actions"><span class="badge" id="b2bCount">—</span><button type="button" class="btn" id="b2bComparisonButton">확정 금액 비교 상세보기</button></div></div><div class="weekly-b2b-pipeline" id="b2bIssues"><div class="empty">데이터 로딩 중...</div></div></section>
 
-    <section class="span12" id="weeklyCashSection" aria-label="월별 자금수지 현황">
+    <section class="card span12" id="weeklyCashSection" aria-label="월별 자금수지 현황">
       <div class="head"><div><h2>월별 자금수지 현황</h2><small id="weeklyCashBasis">어제까지 누적 · 자금수지 시뮬레이션 기준</small></div>
         <div class="detail-actions hidden" id="weeklyCashMonths" role="group" aria-label="현금수지 조회 월">
           <button type="button" class="btn" data-cash-month="11">11월</button>
@@ -1103,9 +1237,11 @@ const valueLabelPlugin={id:'valueLabelPlugin',afterDatasetsDraw(chart,args,opts)
 
 function draw(id,type,labels,datasets,opt={}){
   if(charts[id])charts[id].destroy();
-  let cs=getComputedStyle(document.documentElement),text=cs.getPropertyValue('--sub').trim(),line=cs.getPropertyValue('--line').trim();
+  const cs=getComputedStyle(document.documentElement),text=cs.getPropertyValue('--sub').trim(),line=cs.getPropertyValue('--line').trim();
+  const panel=cs.getPropertyValue('--panel').trim(),ink=cs.getPropertyValue('--text').trim();
+  const fontFamily=cs.getPropertyValue('--weekly-font').trim();
   let hasAverage=opt.averageLine!=null||opt.recentAverageLine!=null,labelPadding=opt.barLabels||opt.pointLabels||opt.rawBarLabels||opt.rateLabels||opt.multiPointLabels;
-  charts[id]=new Chart($(id),{type,data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:(hasAverage&&!opt.averageInline)||opt.cornerLabel?82:(labelPadding?58:opt.moneyBarLabels?32:12)}},plugins:{valueLabelPlugin:{barLabels:!!opt.valueLabels,moneyBarLabels:opt.moneyBarLabels,largeValueLabels:!!opt.largeValueLabels,pointLabels:!!opt.pointValueLabels,rawBarLabels:!!opt.rawBarLabels,rateLabels:!!opt.rateLabels,multiPointLabels:!!opt.multiPointLabels,multiPointPercent:!!opt.multiPointPercent,averageLine:opt.averageLine,averageLabel:opt.averageLabel,averagePercent:!!opt.averagePercent,averageMoney:!!opt.averageMoney,averageInline:!!opt.averageInline,recentAverageLine:opt.recentAverageLine,recentAveragePercent:!!opt.recentAveragePercent,recentAverageMoney:!!opt.recentAverageMoney,pieLabels:!!opt.pieLabels,productPieLabels:!!opt.productPieLabels,benchmarkLine:opt.benchmarkLine,cornerLabel:opt.cornerLabel},legend:{display:opt.legend!==false,labels:{color:text,boxWidth:13,font:{size:14,weight:'700'}}},tooltip:{callbacks:{label:c=>opt.money?`${c.dataset.label}: ${fmtMoney(c.raw)}`:opt.percent?`${c.dataset.label}: ${Number(c.raw).toFixed(2)}%`:`${c.dataset.label}: ${c.raw}`}}},scales:['doughnut','pie'].includes(type)?{}:{x:{ticks:{color:text,font:{size:13,weight:'700'}},grid:{display:false}},y:{beginAtZero:opt.yMin==null,min:opt.yMin,max:opt.yMax,ticks:{color:text,font:{size:12,weight:'700'},callback:v=>opt.money?(Math.abs(v)>=1e8?(v/1e8).toFixed(1)+'억':Math.round(v/1e4)+'만'):opt.percent?v+'%':v},grid:{color:line}}}}})
+  charts[id]=new Chart($(id),{type,data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,font:{family:fontFamily},elements:{bar:{borderRadius:6}},layout:{padding:{top:(hasAverage&&!opt.averageInline)||opt.cornerLabel?82:(labelPadding?58:opt.moneyBarLabels?32:12)}},plugins:{valueLabelPlugin:{barLabels:!!opt.valueLabels,moneyBarLabels:opt.moneyBarLabels,largeValueLabels:!!opt.largeValueLabels,pointLabels:!!opt.pointValueLabels,rawBarLabels:!!opt.rawBarLabels,rateLabels:!!opt.rateLabels,multiPointLabels:!!opt.multiPointLabels,multiPointPercent:!!opt.multiPointPercent,averageLine:opt.averageLine,averageLabel:opt.averageLabel,averagePercent:!!opt.averagePercent,averageMoney:!!opt.averageMoney,averageInline:!!opt.averageInline,recentAverageLine:opt.recentAverageLine,recentAveragePercent:!!opt.recentAveragePercent,recentAverageMoney:!!opt.recentAverageMoney,pieLabels:!!opt.pieLabels,productPieLabels:!!opt.productPieLabels,benchmarkLine:opt.benchmarkLine,cornerLabel:opt.cornerLabel},legend:{display:opt.legend!==false,labels:{color:text,boxWidth:13,font:{family:fontFamily,size:13,weight:'600'}}},tooltip:{backgroundColor:panel,titleColor:ink,bodyColor:ink,borderColor:line,borderWidth:1,padding:12,cornerRadius:12,titleFont:{family:fontFamily,weight:'600'},bodyFont:{family:fontFamily},callbacks:{label:c=>opt.money?`${c.dataset.label}: ${fmtMoney(c.raw)}`:opt.percent?`${c.dataset.label}: ${Number(c.raw).toFixed(2)}%`:`${c.dataset.label}: ${c.raw}`}}},scales:['doughnut','pie'].includes(type)?{}:{x:{ticks:{color:text,font:{family:fontFamily,size:12,weight:'600'}},grid:{display:false}},y:{beginAtZero:opt.yMin==null,min:opt.yMin,max:opt.yMax,ticks:{color:text,font:{family:fontFamily,size:12,weight:'500'},callback:v=>opt.money?(Math.abs(v)>=1e8?(v/1e8).toFixed(1)+'억':Math.round(v/1e4)+'만'):opt.percent?v+'%':v},grid:{color:line}}}}})
 }
 
 const PRODUCT_PRICE_CHANGES = {
@@ -1421,8 +1557,12 @@ function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&'
 function statCard(title,value,sub){return '<div class="stat"><small>'+title+'</small><strong>'+value+'</strong><span>'+sub+'</span></div>'}
 function syncMeetingEvalTheme(){
  const host=document.getElementById('meetingEvalHost');if(!host)return;
- host.setAttribute('data-theme',document.documentElement.getAttribute('data-theme')==='light'?'light':'dark');
- for(const name of ['--bg','--panel','--panel2','--line','--text','--sub','--blue','--green','--red','--yellow','--cyan','--radius','--shadow'])host.style.setProperty(name,getComputedStyle(document.documentElement).getPropertyValue(name));
+ const root=document.documentElement;
+ host.setAttribute('data-theme',root.dataset.theme==='light'?'light':'dark');
+ const palette=getComputedStyle(root);
+ for(const name of ['--bg','--panel','--panel2','--line','--text','--sub','--blue','--green','--red','--yellow','--cyan','--shadow']){
+  host.style.setProperty(name,palette.getPropertyValue(name));
+ }
 }
 function syncDashboardModalArea(){
  const host=document.getElementById('meetingEvalHost');if(host)host.style.setProperty('--modal-safe-left','0px');
@@ -1446,10 +1586,63 @@ MEETING_EVAL_EXTRA_CSS+=`
 .modal-card{max-height:90vh;overflow:auto;background:var(--panel);color:var(--text)}
 .stat{padding:14px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;gap:8px}.stat small,.stat span{color:var(--sub)}
 @media(max-width:700px){.executive-hero,.executive-comparison{grid-template-columns:1fr!important}}
+/* The embedded cash report uses the same surfaces as the rest of Weekly. */
+:host { color-scheme: light dark; line-height: 1.5; }
+:host([data-theme="light"]) { color-scheme: light; }
+:host([data-theme="dark"]) { color-scheme: dark; }
+.meeting-eval-root { font-family: inherit; }
+.meeting-eval-root .executive-layout { gap: 16px; }
+.meeting-eval-root .executive-hero, .meeting-eval-root .executive-comparison { gap: 14px; }
+:host([data-theme]) .meeting-eval-root :is(.executive-hero-primary, .executive-hero-side, .executive-group) {
+  border: 1px solid var(--line) !important;
+  border-radius: 18px;
+  background: var(--panel2) !important;
+  color: var(--text) !important;
+  box-shadow: none;
+  padding: clamp(14px, 2vw, 22px) !important;
+}
+:host([data-theme]) .meeting-eval-root .executive-hero-primary {
+  border-color: color-mix(in srgb, var(--blue) 25%, var(--line)) !important;
+  background: color-mix(in srgb, var(--blue) 6%, var(--panel2)) !important;
+}
+:host([data-theme]) .meeting-eval-root .executive-group h3 {
+  font-size: clamp(19px, 2.1vw, 25px) !important;
+  line-height: 1.2;
+  letter-spacing: -.035em;
+  font-weight: 700;
+}
+:host([data-theme]) .meeting-eval-root .executive-hero .profit-result {
+  font-size: clamp(28px, 4vw, 48px) !important;
+  line-height: 1.1;
+  letter-spacing: -.045em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.meeting-eval-root :is(.profit-summary-head small, .eval-compare-values, .eval-baselines, .profit-formula-row) { line-height: 1.5; }
+.meeting-eval-root .profit-formula-row { border-color: var(--line); }
+.meeting-eval-root .eval-compare-track { background: var(--line); border-radius: 999px; }
+.meeting-eval-root :is(.profit-summary-card, .executive-group) .btn, .meeting-eval-root .eval-header-controls .btn {
+  min-height: 36px;
+  padding: 8px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+.meeting-eval-root .btn:is(.active, .primary) {
+  background: var(--weekly-accent-fill);
+  color: var(--weekly-on-accent);
+  border-color: transparent;
+}
+.meeting-eval-root :is(button, a, input, select):focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+@media (max-width: 650px) { :host .modal { padding: 12px !important; } }
 `;
 function renderDailyCumulative(){
   var host=document.getElementById('meetingEvalHost');if(!host)return;
-  if(!host.shadowRoot||!host.shadowRoot.getElementById('evalTitle')){if(!host.shadowRoot)host.attachShadow({mode:'open'});host.shadowRoot.innerHTML='<style>'+MEETING_EVAL_CSS+MEETING_EVAL_EXTRA_CSS+'</style><div class="meeting-eval-root">'+MEETING_EVAL_HTML+'</div>'+'<div class="modal hidden" id="meetingDetailModal"><div class="modal-card"><div class="modal-head"><div><h2 id="meetingDetailTitle"></h2><small id="meetingDetailSub"></small></div><button type="button" class="btn" id="meetingDetailClose">닫기 ×</button></div><div id="meetingDetailBody"></div></div></div>';}
+  if(!host.shadowRoot||!host.shadowRoot.getElementById('evalTitle')){if(!host.shadowRoot)host.attachShadow({mode:'open'});host.shadowRoot.innerHTML='<style>'+MEETING_EVAL_CSS+MEETING_EVAL_EXTRA_CSS+document.getElementById('weeklyDetailStyles').textContent+'</style><div class="meeting-eval-root">'+MEETING_EVAL_HTML+'</div>'+'<div class="modal hidden" id="meetingDetailModal"><div class="modal-card"><div class="modal-head"><div><h2 id="meetingDetailTitle"></h2><small id="meetingDetailSub"></small></div><button type="button" class="btn" id="meetingDetailClose">닫기 ×</button></div><div id="meetingDetailBody"></div></div></div>';}
   var root=host.shadowRoot, $=function(id){return root.getElementById(id)};
   syncMeetingEvalTheme(document.documentElement.getAttribute('data-theme')==='light'||document.documentElement.classList.contains('light'));
   if(!meetingEvalPlanValues.length||!meetingEvalDailyValues.length)return;
@@ -2022,12 +2215,162 @@ $('detailModalBody').addEventListener('click',event=>{
 <style>
 .weekly-linked-frame{width:100%;border:0;display:block;min-height:140px;background:transparent}
 .weekly-linked-status{color:var(--sub);font-size:12px;margin:0 0 10px}
-.weekly-linked-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.weekly-linked-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.weekly-linked-actions a{color:var(--blue);font-size:13px;font-weight:600;text-decoration:none;padding:8px 10px;border-radius:999px;background:color-mix(in srgb,var(--blue) 8%,var(--panel))}
+.weekly-linked-actions a:hover{text-decoration:underline}
+.weekly-linked-status{margin:0 0 12px;line-height:1.5}
+#weeklyCashMonths{margin:0}
 </style>
 <script>
 (()=>{
  const configs=[{id:'weeklyMailSummary',title:'B2B 영업 메일 진행 현황',url:'https://frameby-marketing.github.io/B2B/',kind:'mail'},{id:'weeklyInterviewSummary',title:'프레임팁 인터뷰 섭외 현황',url:'https://frameby-marketing.github.io/FT_influencer/',kind:'ft'}];
  const cash=document.getElementById('weeklyCashSection');
+ const linkedStyles=`
+/* Presentation layer for the two embedded source dashboards. */
+html:root[data-theme] {
+  --surface: var(--panel);
+  --surface-2: var(--panel2);
+  --border: var(--line);
+  --text-2: var(--sub);
+  --text-3: var(--sub);
+  --accent: var(--blue);
+  --accent-soft: color-mix(in srgb, var(--blue) 12%, var(--panel));
+  --card: var(--panel);
+  --ink: var(--text);
+  --mute: var(--sub);
+  --faint: var(--sub);
+  --soft: var(--panel2);
+  --ok: var(--green);
+  --warn: var(--yellow);
+  --danger: var(--red);
+  --study: var(--blue);
+  --draw: var(--yellow);
+  --calli: var(--green);
+  --meeting: var(--blue);
+  --sent: var(--blue);
+  --reply: var(--green);
+  --sample: var(--yellow);
+  --hold: var(--red);
+  --wait: var(--sub);
+}
+html, body {
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  color: var(--text);
+  overflow: hidden !important;
+  font-family: var(--weekly-font);
+  font-size: 14px;
+  line-height: 1.5;
+}
+body > :not(#weeklyEmbedRoot, dialog[open]) { display: none !important; }
+#weeklyEmbedRoot { box-sizing: border-box; width: 100%; padding: 2px; }
+#weeklyEmbedRoot .kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+#weeklyEmbedRoot[data-kind="ft"] .kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+#weeklyEmbedRoot :is(.kpi, .area-card), #posts-dialog .post-entry {
+  min-width: 0;
+  padding: clamp(12px, 1.5vw, 19px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel2);
+  color: var(--text);
+  box-shadow: none;
+}
+#weeklyEmbedRoot .kpi { font-family: inherit; }
+#weeklyEmbedRoot .kpi :is(.lab, .label), #weeklyEmbedRoot .cat-h span {
+  font-size: 13px;
+  color: var(--sub);
+  font-weight: 600;
+  line-height: 1.35;
+}
+#weeklyEmbedRoot .kpi .val {
+  margin-top: 5px;
+  color: var(--text);
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.04em;
+  line-height: 1.15;
+}
+#weeklyEmbedRoot .kpi :is(.meta, .sub), #weeklyEmbedRoot .kpi small {
+  margin-top: 5px;
+  color: var(--sub);
+  font-size: 12px;
+  line-height: 1.45;
+}
+#weeklyEmbedRoot :is(.post-kpi:hover, .post-kpi:focus-visible) { border-color: var(--blue); }
+#weeklyEmbedRoot h2 {
+  margin: 23px 0 12px;
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -.03em;
+}
+#weeklyEmbedRoot .cat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+#weeklyEmbedRoot .cat-h b { color: var(--text) !important; font-size: 17px; font-weight: 700; }
+#weeklyEmbedRoot .area-numbers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+#weeklyEmbedRoot .area-numbers span { font-size: 12px; line-height: 1.35; }
+#weeklyEmbedRoot :is(.area-status, .person-handle, .person-stage, .person-meta) { color: var(--sub); font-size: 12px; }
+#weeklyEmbedRoot .area-person:not(.is-shipped) { display: none !important; }
+#weeklyEmbedRoot .area-person {
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+#weeklyEmbedRoot .area-person:has(.survey-answered) { border-color: color-mix(in srgb, var(--blue) 30%, var(--line)); }
+#weeklyEmbedRoot .person-name { margin: 8px 0 3px; font-size: 17px; line-height: 1.35; }
+#weeklyEmbedRoot .status-pill {
+  display: inline-block;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--status-color, var(--sub)) 12%, var(--panel2));
+  color: var(--status-color, var(--sub));
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+#weeklyEmbedRoot :is(.status-pill.sent, .area-numbers .product-sent) { --status-color: var(--green); }
+#weeklyEmbedRoot .survey-sent { --status-color: var(--yellow); }
+#weeklyEmbedRoot .survey-answered { --status-color: var(--blue); }
+body > #posts-dialog {
+  box-sizing: border-box;
+  inset: 12px 0 auto;
+  margin: 0 auto;
+  width: min(760px, calc(100% - 24px));
+  max-height: min(80vh, 640px);
+  padding: clamp(16px, 3vw, 30px);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 20px 54px rgb(0 0 0 / 22%);
+}
+#posts-dialog::backdrop { background: rgb(16 16 20 / 48%); backdrop-filter: blur(6px); }
+#posts-dialog h3 { font-size: 23px; letter-spacing: -.035em; }
+#posts-dialog .btn { border-radius: 999px; font-family: inherit; background: var(--panel2); }
+@media (max-width: 1000px) {
+  #weeklyEmbedRoot[data-kind="ft"] .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  #weeklyEmbedRoot .cat { grid-template-columns: minmax(0, 1fr); }
+  #weeklyEmbedRoot .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 540px) {
+  #weeklyEmbedRoot[data-kind="ft"] .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+`;
  const states=configs.map(c=>{
   const section=document.createElement('section');section.className='card span12';section.id=c.id;
   section.innerHTML=`<div class="head"><h2>${c.title}</h2><div class="weekly-linked-actions"><a href="${c.url}" target="_blank" rel="noopener">원본 대시보드 ↗</a><button class="btn" type="button">↻ 새로고침</button></div></div><p class="weekly-linked-status" role="status">원본 데이터 불러오는 중…</p>`;
@@ -2036,13 +2379,9 @@ $('detailModalBody').addEventListener('click',event=>{
  });
  function theme(){return document.documentElement.getAttribute('data-theme')==='light'?'light':'dark'}
  function bridge(kind){
-  const root=document.createElement('div');root.id='weeklyEmbedRoot';document.body.append(root);
+  const root=document.createElement('div');root.id='weeklyEmbedRoot';root.dataset.kind=kind;document.body.append(root);
   const kpis=document.getElementById('kpis');if(!kpis)throw Error('요약 카드 영역을 찾을 수 없습니다');root.append(kpis);
   if(kind==='ft'){const cats=document.getElementById('cats');if(!cats)throw Error('영역별 현황을 찾을 수 없습니다');const h=document.createElement('h2');h.textContent='영역별 현황';root.append(h,cats)}
-  const style=document.createElement('style');style.textContent=`html,body{margin:0!important;padding:0!important;background:transparent!important;overflow:hidden!important}body>:not(#weeklyEmbedRoot){display:none!important}#weeklyEmbedRoot{padding:2px;width:100%;box-sizing:border-box}#weeklyEmbedRoot .kpis{margin:0 0 16px;gap:12px;grid-template-columns:repeat(${kind==='ft'?6:4},minmax(0,1fr))}#weeklyEmbedRoot .kpi{min-width:0}#weeklyEmbedRoot .val{font-size:28px}#weeklyEmbedRoot .area-person:not(.is-shipped){display:none!important}#weeklyEmbedRoot .cat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#weeklyEmbedRoot h2{font-size:17px;margin:20px 0 14px}@media(max-width:1000px){#weeklyEmbedRoot .kpis{grid-template-columns:repeat(${kind==='ft'?3:2},minmax(0,1fr))}}@media(max-width:650px){#weeklyEmbedRoot .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#weeklyEmbedRoot .cat{grid-template-columns:1fr}#weeklyEmbedRoot .wide{grid-column:span 2}}`;document.head.append(style);
-  if(kind==='ft'){
-   style.textContent+=`#weeklyEmbedRoot .area-person:has(.status-pill.survey-answered){border-color:#3b82f6;border-left:4px solid #3b82f6;background:color-mix(in srgb,#3b82f6 14%,var(--card))}`;
-  }
   addEventListener('message',e=>{if(e.source===parent&&e.data?.type==='weekly-theme')document.documentElement.setAttribute('data-theme',e.data.theme)});
   function report(){
    let error='',ready=!!kpis.children.length;
@@ -2058,9 +2397,15 @@ $('detailModalBody').addEventListener('click',event=>{
    if(kind==='ft'&&typeof SOURCE!=='undefined'&&SOURCE==='fallback'){error='원본 시트를 불러오지 못했습니다. 원본 대시보드의 공유 설정을 확인해 주세요.';ready=false}
    const err=document.getElementById('err');if(kind==='mail'&&err&&err.style.display==='block'){error=err.textContent;ready=false}
    root.style.visibility=error?'hidden':'visible';
-   parent.postMessage({type:'weekly-linked-state',kind,height:Math.ceil(root.getBoundingClientRect().height)+6,ready,error},'*');
+   const openDialog=document.querySelector('dialog[open]');
+   const height=Math.max(root.getBoundingClientRect().height,openDialog?.getBoundingClientRect().bottom||0);
+   parent.postMessage({type:'weekly-linked-state',kind,height:Math.ceil(height)+6,ready,error},'*');
   }
-  new ResizeObserver(report).observe(root);new MutationObserver(report).observe(root,{childList:true,subtree:true,characterData:true});setInterval(report,1000);report();
+  new ResizeObserver(report).observe(root);
+  const observer=new MutationObserver(report);
+  observer.observe(root,{childList:true,subtree:true,characterData:true});
+  document.querySelectorAll('dialog').forEach(dialog=>observer.observe(dialog,{attributeFilter:['open']}));
+  setInterval(report,1000);report();
  }
  async function refresh(state){
   if(state.busy)return;state.busy=true;state.status.textContent='원본 데이터 불러오는 중…';
@@ -2092,6 +2437,10 @@ $('detailModalBody').addEventListener('click',event=>{
    }
 
    const base=doc.createElement('base');base.href=state.url;doc.head.prepend(base);
+   doc.documentElement.dataset.theme=theme();
+   const style=doc.createElement('style');
+   style.textContent=document.getElementById('weeklyPalette').textContent+'\n'+linkedStyles;
+   doc.body.append(style);
    const script=doc.createElement('script');script.textContent='('+bridge.toString()+')('+JSON.stringify(state.kind)+');';doc.body.append(script);
    state.frame.srcdoc='<!doctype html>'+doc.documentElement.outerHTML;
    clearTimeout(state.timer);state.timer=setTimeout(()=>{state.status.textContent='연결이 지연되고 있습니다. 새로고침하거나 원본 대시보드를 확인해 주세요.'},30000);
