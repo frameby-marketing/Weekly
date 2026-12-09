@@ -852,6 +852,23 @@ body.presentation-mode #weeklyB2BPipeline :is(.weekly-b2b-stage, .weekly-b2b-ste
 }
 body.presentation-mode #weeklyB2BPipeline .weekly-b2b-step { padding: clamp(10px, 1.25vw, 20px); }
 </style>
+<style>
+#detailModal:has(.b2b-view-controls) > .modal-card {
+  width: min(1360px, 100%);
+}
+body.presentation-mode #detailModal:has(.b2b-view-controls) > .modal-card {
+  padding: clamp(16px, 2vw, 28px) clamp(16px, 3.2vw, 64px) !important;
+}
+body.presentation-mode #detailModal:has(.b2b-view-controls) > .modal-card > * {
+  max-width: 1580px;
+}
+body.presentation-mode #detailModal:has(.b2b-view-controls) #detailChartWrap {
+  height: clamp(240px, min(54dvh, calc(100dvh - 440px)), 640px) !important;
+}
+body.presentation-mode #detailModal:has(.b2b-view-controls) #detailModalAfterChart .b2b-comparison-table {
+  margin-block: 12px 0;
+}
+</style>
 </head>
 <body>
 <script src="https://frameby-marketing.github.io/Dashboard_Hub/nav.js"></script>
