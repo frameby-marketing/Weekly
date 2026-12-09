@@ -739,6 +739,70 @@ body.presentation-mode .modal > .modal-card > * { width: 100%; min-width: 0; }
   .stock-product-select > small { align-self: center; }
 }
 </style>
+<style>
+/* Larger product detail content without enlarging other dialogs. */
+#productModal .modal-card { width: min(1360px, 100%); }
+#productModal .modal-head h2 { font-size: clamp(26px, 2.8vw, 42px); }
+#productModal .modal-head small { font-size: clamp(14px, 1.25vw, 18px); }
+#productModal .product-price-change {
+  font-size: clamp(16px, 1.4vw, 21px);
+  line-height: 1.45;
+  padding: 12px 16px;
+  gap: 5px 16px;
+}
+#productModal .detail-stats:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#productModal .detail-stat :is(.t, .s) { font-size: clamp(14px, 1.18vw, 17px); }
+#productModal .detail-stat .v { font-size: clamp(22px, 2.1vw, 34px); }
+#productModal .product-toolbar .btn { font-size: clamp(14px, 1.15vw, 17px); }
+#productModal .chart.xl { height: clamp(285px, 53dvh, 560px); }
+body.presentation-mode #productModal > .modal-card > *,
+body.presentation-mode #stockModal > .modal-card > * { max-width: 1580px; }
+body.presentation-mode #productModal .chart.xl {
+  height: clamp(260px, min(57dvh, calc(100dvh - 362px)), 670px) !important;
+}
+#stockModal .stock-timeline-card { padding: clamp(14px, 2vw, 26px); }
+#stockModal .stock-timeline {
+  height: calc(100px + var(--last-event-row, 0) * 31px);
+  min-width: 640px;
+}
+#stockModal .stock-axis {
+  top: auto;
+  bottom: 3px;
+  font-size: clamp(14px, 1.2vw, 18px);
+}
+#stockModal .stock-event > i { height: calc(32px + var(--event-row) * 31px); }
+#stockModal .stock-event > span {
+  top: calc(32px + var(--event-row) * 31px);
+  font-size: clamp(15px, 1.22vw, 19px);
+}
+#stockModal .stock-rail { height: 18px; }
+#stockModal .stock-timeline-heading > b { font-size: clamp(23px, 2.2vw, 34px); }
+#stockModal :is(.stock-timeline-facts, .stock-timeline-note, .stock-timeline-action, .stock-timeline-legend) {
+  font-size: clamp(15px, 1.3vw, 20px);
+}
+body.presentation-mode #stockModal .modal-card:has(.stock-timeline-card) {
+  align-content: start;
+  padding-top: clamp(24px, 8dvh, 80px) !important;
+}
+#purchaseNotesSection .head h2 { font-size: clamp(23px, 2.1vw, 34px); }
+#purchaseNotesSection :is(.head small, #poCount, .empty) { font-size: 15px; }
+#purchaseNotesSection .issue { grid-template-columns: minmax(0, 1fr); padding: 14px 16px; }
+#purchaseNotesSection .issue .name,
+#purchaseNotesSection .incoming-product,
+#purchaseNotesSection .incoming-section h3 { font-size: clamp(18px, 1.45vw, 23px); }
+#purchaseNotesSection :is(.issue, .issue .desc, .issue .po-agreement, .incoming-item summary, .incoming-option) {
+  font-size: clamp(15px, 1.25vw, 19px);
+  line-height: 1.5;
+}
+#purchaseNotesSection :is(.incoming-expand, .incoming-item[open] .incoming-expand:after) { font-size: 14px; }
+#purchaseNotesSection .incoming-item[open] .incoming-expand { font-size: 0; }
+@media (min-width: 1100px) {
+  #purchaseNotesSection .issue { grid-template-columns: minmax(138px, auto) minmax(0, 1fr) auto; }
+}
+@media (max-width: 560px) {
+  #productModal .detail-stats:has(> :nth-child(2):last-child) { grid-template-columns: 1fr; }
+}
+</style>
 </head>
 <body>
 <script src="https://frameby-marketing.github.io/Dashboard_Hub/nav.js"></script>
@@ -790,7 +854,7 @@ body.presentation-mode .modal > .modal-card > * { width: 100%; min-width: 0; }
       <div id="inventoryList" class="stock-summary-wrap"><div class="empty">데이터 로딩 중...</div></div>
     </section>
 
-    <section class="card span6">
+    <section class="card span6" id="purchaseNotesSection">
       <div class="head"><div><h2>발주 관련 특이사항</h2><small>발주 일정·지출 및 예정된 입고 현황</small></div><span class="badge" id="poCount">—</span></div>
       <div class="issue-list" id="poIssues"><div class="empty">데이터 로딩 중...</div></div><div class="incoming-section"><h3>입고 예정</h3><div id="incomingList" class="incoming-list"><div class="empty">데이터 로딩 중...</div></div></div>
     </section>
@@ -1303,7 +1367,7 @@ $('poIssues').closest('section').querySelector('small').textContent=`${new Date(
 const valueLabelPlugin={id:'valueLabelPlugin',afterDatasetsDraw(chart,args,opts){
   const ctx=chart.ctx;
   const {palette, ink, fontFamily}=opts;
-  const labelSize=chart.width<620?11:13;
+  const labelSize=chart.width<620?11:opts.presentationProduct?16:13;
   const font=(size=labelSize,weight=600)=>`${weight} ${size}px ${fontFamily}`;
   ctx.save();
   if(opts.barLabels){
@@ -1363,7 +1427,7 @@ const valueLabelPlugin={id:'valueLabelPlugin',afterDatasetsDraw(chart,args,opts)
       const ratio=value/total,angle=(arc.startAngle+arc.endAngle)/2;
       const radius=arc.outerRadius*(ratio<.08?.77:.61),x=arc.x+Math.cos(angle)*radius,y=arc.y+Math.sin(angle)*radius;
       const hex=dataset.backgroundColor[i].slice(1),rgb=[0,2,4].map(n=>parseInt(hex.slice(n,n+2),16)),light=rgb[0]*.299+rgb[1]*.587+rgb[2]*.114>150;
-      const font=Math.max(12,Math.min(22,arc.outerRadius*.105,ratio<.08?14:22));
+      const font=Math.max(12,Math.min(opts.presentationProduct?25:22,arc.outerRadius*.105,ratio<.08?14:25));
       ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`650 ${font}px ${fontFamily}`;
       const share=new Intl.NumberFormat('ko-KR',{style:'percent',maximumFractionDigits:1}).format(ratio);
       const label=`${chart.data.labels[i]} ${share}`;
@@ -1496,7 +1560,8 @@ function draw(id, type, labels, datasets, opt = {}) {
     indigo: token('--chart-indigo'), rose: token('--chart-rose'), graphite: token('--chart-graphite'), gold: token('--chart-gold')
   };
   const circular = type === 'pie' || type === 'doughnut';
-  const axisFont = {family: fontFamily, size: 12, weight: '600'};
+  const presentationProduct=id==='product30Chart'&&document.body.classList.contains('presentation-mode')&&window.innerWidth>=760;
+  const axisFont = {family: fontFamily, size: presentationProduct?15:12, weight: '600'};
   const hasLabels = opt.valueLabels || opt.pointValueLabels || opt.moneyBarLabels || opt.rawBarLabels || opt.rateLabels || opt.multiPointLabels;
   charts[id] = new Chart(canvas, {
     type,
@@ -1508,7 +1573,7 @@ function draw(id, type, labels, datasets, opt = {}) {
       layout: {padding: {top: hasLabels ? (opt.moneyBarLabels ? 30 : 24) : 12, right: 18, bottom: 10, left: 14}},
       plugins: {
         valueLabelPlugin: {...opt, barLabels: !!opt.valueLabels, pointLabels: !!opt.pointValueLabels,
-          palette, ink, fontFamily},
+          palette, ink, fontFamily, presentationProduct},
         legend: {
           display: opt.legend ?? (circular || datasets.length > 1),
           labels: {color: text, usePointStyle: true, pointStyle: 'circle', boxWidth: 8, padding: 14, font: axisFont}
@@ -1598,7 +1663,7 @@ function renderProductOptionShare(x){
  const rows=x.salesRows.filter(r=>r.date>=start&&r.date<=x.latestDate);
  const colors={
    '실버':'#b8bec8','블랙':'#151518','그린':'#30a579',
-   '라이트':'#ff9f36','밸런스드':'#8c6ff0','펌':'#f5cc49','솔리드':'#24a695','스타터팩':'#258cf5'
+   '라이트':'#ff902b','밸런스드':'#862847','펌':'#f5cc49','솔리드':'#151518','스타터팩':'#258cf5'
  };
  const options=PRODUCT_SALES_OPTIONS[x.name].map(([name],i)=>({name,value:sum(rows,r=>r.options[i]),color:colors[name]}));
  if(x.name==='FT')options.sort((a,b)=>b.value-a.value);
@@ -1653,7 +1718,7 @@ function b2bYearComparison(rows,today){
   }
   return {end,monthly};
 }
-function openB2BComparison(view='monthly'){
+function openB2BComparison(view='quarterly'){
   const title='2025·2026 B2B 확정 금액 비교';
   const source='B2B 현황 시트 · 고객사 컨펌현황이 확정인 건 · 일자 기준 · VAT 포함';
   if(!DATA.ops||DATA.ops.b2bError){
@@ -1813,7 +1878,14 @@ function stockTimelineRange(items){
 }
 function stockTimelineCard(item,range){
   const m=stockTimelineModel(item),span=Math.max(1,range.end-range.start),pos=d=>Math.max(0,Math.min(100,(d-range.start)/span*100)),todayX=pos(m.today),soldX=m.sold?pos(m.sold):todayX,restockX=m.restock?pos(m.restock):100,pre=poParseKoreanDate(item.preorderStartAt);
-  const marker=(date,label,color,row)=>date&&date>=range.start&&date<=range.end?`<div class="stock-event ${color}" style="left:${pos(date)}%;--event-row:${row}"><i></i><span>${label}<b>${md(date)}</b></span></div>`:'';
+  const events=[
+    [m.today,'오늘','today'],
+    [poGetStockStatus(item)==='ok'?null:m.order,'발주 권장','order'],
+    [m.sold||(m.alreadySold?m.today:null),m.alreadySold?'현재 품절':'품절 예상','sold'],
+    [m.restock,'재입고','restock'],
+    [pre,'사전예약','pre']
+  ].filter(([date])=>date&&date>=range.start&&date<=range.end);
+  const markers=events.map(([date,label,color],row)=>`<div class="stock-event ${color}" style="left:${pos(date)}%;--event-row:${row}"><i></i><span>${label}<b>${md(date)}</b></span></div>`).join('');
   let bands=[];
   if(m.alreadySold){
     const end=m.restock&&m.restock>m.today?restockX:100;
@@ -1826,7 +1898,7 @@ function stockTimelineCard(item,range){
   }
   let action=poGetStockStatus(item)==='ok'?'':m.restock?'':m.discontinued?'단종/리뉴얼 예정 · 신규 발주 권장일 산정 제외':m.order?`${md(m.order)} 발주 권장${m.order<m.today?` · ${Math.ceil((m.today-m.order)/86400000)}일 경과`:m.order.getTime()===m.today.getTime()?' · 오늘 발주 검토':` · ${Math.ceil((m.order-m.today)/86400000)}일 남음`}`:m.alreadySold?'현재 품절 · 재입고 일정 확인 필요':'품절 예상일 확인 후 발주일 산정';
   let supply=m.restock?m.restock<m.today?'지난 재입고 일정 · 입고 완료 여부 확인':m.gap>0?`예상 공급 공백 ${m.gap}일`:m.sold&&m.restock<=m.sold?'품절 예상일 이전 재입고 예정':'재입고 예정':m.discontinued?'단종/리뉴얼 예정':'재입고 일정 미정';
-  return `<article class="stock-timeline-card"><div class="stock-timeline-heading"><b>${reportEsc(item.name)}</b><span class="badge">${stockStatusLabel(poGetStockStatus(item))}</span></div><div class="stock-timeline-facts"><span class="stock-until-out">품절까지 <b>${m.remaining==null?'미정':m.remaining+'일'}</b></span><span>리드타임 <b>${m.lead}일</b></span>${item.restockQty?`<span>입고 <b>${reportEsc(item.restockQty)}개</b></span>`:''}</div><div class="stock-timeline-scroll"><div class="stock-timeline"><div class="stock-rail">${bands.join('')}</div>${marker(m.today,'오늘','today',0)}${poGetStockStatus(item)==='ok'?'':marker(m.order,'발주 권장','order',1)}${marker(m.sold||(m.alreadySold?m.today:null),m.alreadySold?'현재 품절':'품절 예상','sold',2)}${marker(m.restock,'재입고','restock',3)}${marker(pre,'사전예약','pre',4)}<div class="stock-axis"><span>${md(range.start)}</span><span>${md(range.end)}</span></div></div></div>${action?`<div class="stock-timeline-action">${action}</div>`:''}<div class="stock-timeline-note">${supply}${m.restock?' · 입고 후 품절 예상일은 다시 확인':''}${item.preorderStartAt&&!pre?' · 사전예약: '+reportEsc(item.preorderStartAt):''}</div></article>`;
+  return `<article class="stock-timeline-card"><div class="stock-timeline-heading"><b>${reportEsc(item.name)}</b><span class="badge">${stockStatusLabel(poGetStockStatus(item))}</span></div><div class="stock-timeline-facts"><span class="stock-until-out">품절까지 <b>${m.remaining==null?'미정':m.remaining+'일'}</b></span><span>리드타임 <b>${m.lead}일</b></span>${item.restockQty?`<span>입고 <b>${reportEsc(item.restockQty)}개</b></span>`:''}</div><div class="stock-timeline-scroll"><div class="stock-timeline" style="--last-event-row:${Math.max(0,events.length-1)}"><div class="stock-rail">${bands.join('')}</div>${markers}<div class="stock-axis"><span>${md(range.start)}</span><span>${md(range.end)}</span></div></div></div>${action?`<div class="stock-timeline-action">${action}</div>`:''}<div class="stock-timeline-note">${supply}${m.restock?' · 입고 후 품절 예상일은 다시 확인':''}${item.preorderStartAt&&!pre?' · 사전예약: '+reportEsc(item.preorderStartAt):''}</div></article>`;
 }
 function stockTimelineLegend(){return '<div class="stock-timeline-legend"><span class="available">판매 가능 구간</span><span class="shortage">품절·품절 예상 구간</span><span class="incoming">재입고 예정 이후</span></div><div class="stock-timeline-note">재입고 미정 제품의 발주 권장일 = 품절 예상일 − 리드타임 · 킥프레임 30일, 나머지 50일 기준</div>';}
 function openStockDetail(status){
