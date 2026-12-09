@@ -803,6 +803,55 @@ body.presentation-mode #stockModal .modal-card:has(.stock-timeline-card) {
   #productModal .detail-stats:has(> :nth-child(2):last-child) { grid-template-columns: 1fr; }
 }
 </style>
+<style>
+body.presentation-mode :is(#salesModal, #detailModal:has(.monthly-sales-average, [data-mtd-month], [data-ad-ratio-month])) > .modal-card > * {
+  max-width: 1580px;
+}
+body.presentation-mode #salesModal .chart.xl,
+body.presentation-mode #detailModal:has(.monthly-sales-average, [data-mtd-month], [data-ad-ratio-month]) .chart.xl {
+  height: clamp(260px, min(65dvh, calc(100dvh - 310px)), 670px) !important;
+}
+body.presentation-mode #salesModal .chart.xl {
+  height: clamp(260px, min(72dvh, calc(100dvh - 190px)), 820px) !important;
+}
+body.presentation-mode #detailModal .monthly-sales-average {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#productDetailStats.option-stats .detail-stat { min-width: 0; }
+@media (min-width: 980px) {
+  #productModal #productDetailStats.option-stats {
+    grid-template-columns: repeat(var(--option-columns), minmax(0, 1fr));
+  }
+}
+.stock-until-restock, .stock-timeline-facts .stock-until-restock b {
+  color: var(--green);
+  font-style: normal;
+  font-weight: 800;
+}
+.b2b-presentation-pages { display: none; }
+body.presentation-mode #weeklyB2BPipeline.presentation-active .b2b-presentation-pages:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.b2b-presentation-pages output { min-width: 52px; text-align: center; color: var(--sub); font-weight: 650; }
+body.presentation-mode #weeklyB2BPipeline .weekly-b2b-project.is-off-page { display: none; }
+body.presentation-mode #weeklyB2BPipeline .weekly-b2b-project {
+  min-height: clamp(240px, calc((100dvh - 238px) / 2), 570px);
+  padding: clamp(16px, 2.1vw, 30px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+body.presentation-mode #weeklyB2BPipeline .weekly-b2b-head strong { font-size: clamp(22px, 2.15vw, 34px); }
+body.presentation-mode #weeklyB2BPipeline :is(.weekly-b2b-head .muted, .weekly-b2b-step b, .weekly-b2b-note) {
+  font-size: clamp(15px, 1.24vw, 20px);
+}
+body.presentation-mode #weeklyB2BPipeline :is(.weekly-b2b-stage, .weekly-b2b-step span, .weekly-b2b-step small) {
+  font-size: clamp(13px, 1vw, 16px);
+}
+body.presentation-mode #weeklyB2BPipeline .weekly-b2b-step { padding: clamp(10px, 1.25vw, 20px); }
+</style>
 </head>
 <body>
 <script src="https://frameby-marketing.github.io/Dashboard_Hub/nav.js"></script>
@@ -860,7 +909,7 @@ body.presentation-mode #stockModal .modal-card:has(.stock-timeline-card) {
     </section>
 
 
-    <section class="card span12"><div class="head"><div><h2>B2B 진행단계 파이프라인</h2><small>확정 건은 출고 월과 관계없이 정산완료 전까지 표시</small></div><div class="b2b-comparison-actions"><span class="badge" id="b2bCount">—</span><button type="button" class="btn" id="b2bComparisonButton">확정 금액 비교 상세보기</button></div></div><div class="weekly-b2b-pipeline" id="b2bIssues"><div class="empty">데이터 로딩 중...</div></div></section>
+    <section class="card span12" id="weeklyB2BPipeline"><div class="head"><div><h2>B2B 진행단계 파이프라인</h2><small>확정 건은 출고 월과 관계없이 정산완료 전까지 표시</small></div><div class="b2b-comparison-actions"><span class="badge" id="b2bCount">—</span><button type="button" class="btn" id="b2bComparisonButton">확정 금액 비교 상세보기</button><div class="b2b-presentation-pages" id="b2bPresentationPages" hidden><button type="button" class="btn" id="b2bPagePrev">이전 업체</button><output id="b2bPageCount" aria-live="polite"></output><button type="button" class="btn" id="b2bPageNext">다음 업체</button></div></div></div><div class="weekly-b2b-pipeline" id="b2bIssues"><div class="empty">데이터 로딩 중...</div></div></section>
 
     <section class="card span12" id="weeklyCashSection" aria-label="월별 자금수지 현황">
       <div class="head"><div><h2>월별 자금수지 현황</h2><small id="weeklyCashBasis">어제까지 누적 · 자금수지 시뮬레이션 기준</small></div>
@@ -1629,6 +1678,7 @@ function openProduct(i,view='sales'){
 function renderProductDetail(){
   let x=DATA.products.rows[activeProductIndex],rows=x.daily,view=activeProductView,labels=rows.map(r=>md(r.date));
   const optionView=view==='options';
+  $('productDetailStats').classList.toggle('option-stats',optionView);
   document.querySelector('[data-product-view="options"]').style.display=PRODUCT_SALES_OPTIONS[x.name].length>1?'':'none';
   document.querySelector('#productModal .product-granularity').style.display=optionView?'none':'flex';
   document.querySelector('#productModal .product-option-periods').style.display=optionView?'flex':'none';
@@ -1668,6 +1718,7 @@ function renderProductOptionShare(x){
  const options=PRODUCT_SALES_OPTIONS[x.name].map(([name],i)=>({name,value:sum(rows,r=>r.options[i]),color:colors[name]}));
  if(x.name==='FT')options.sort((a,b)=>b.value-a.value);
  const total=sum(options,o=>o.value);
+ $('productDetailStats').style.setProperty('--option-columns',options.length+1);
  $('modalSub').textContent=`실판매 시트 · ${rangeLabel(start,x.latestDate)} · 옵션별 판매수량 합계 기준`;
  $('productDetailStats').innerHTML=statCard(`최근 ${activeOptionDays}일 판매수량`,`${total.toLocaleString()}개`,rows.length?`${rows.length}일 입력 데이터`:'입력 데이터 없음')+
    options.map(({name,value})=>statCard(name,`${value.toLocaleString()}개`,total?`${(value/total*100).toFixed(1)}%`:'판매 데이터 없음')).join('');
@@ -1805,7 +1856,7 @@ function openTotalAvgDetail(){
  const currentAvg=s.latestMtd/s.latestDate.getDate();
  openDetailModal(`${currentMonth+1}월 포함 월별 전체매출 일평균`,
   `1월~${currentMonth+1}월 · 당월은 ${md(s.latestDate)}까지 ${s.latestDate.getDate()}일 기준`,
-  `<div class="detail-stats">${statCard(`${currentMonth+1}월 현재 일평균`,fmtMoney(currentAvg),
+  `<div class="detail-stats monthly-sales-average">${statCard(`${currentMonth+1}월 현재 일평균`,fmtMoney(currentAvg),
    `누적 매출 ÷ ${s.latestDate.getDate()}일 · 상단 KPI와 동일 기준`)}
    ${statCard('월별 평균',mean==null?'—':fmtMoney(mean),'데이터가 있는 월의 일평균')}</div>`,
   ()=>draw('detailChart','bar',months.map(x=>x.label),
@@ -1869,6 +1920,11 @@ function stockTimelineModel(item,today=reportToday()){
   let remaining=alreadySold?0:sold?Math.max(0,Math.ceil((d0(sold)-today)/86400000)):num(item.daysLeft),gap=sold&&restock?Math.max(0,Math.ceil((d0(restock)-d0(sold))/86400000)):null;
   return {item,lead,sold:sold&&d0(sold),restock:restock&&d0(restock),order,today,remaining,gap,discontinued,alreadySold};
 }
+function stockRestockCountdown(restock,today=reportToday()){
+  if(!restock||restock<today)return '';
+  const days=Math.round((d0(restock)-today)/86400000).toLocaleString('ko-KR');
+  return `<span class="stock-until-restock">재입고까지 <b>${days}일</b></span>`;
+}
 function stockTimelineRange(items){
  const start=reportToday();
  // 품절 예상일이 90일 밖이어도 끝에 잘리지 않도록 전체 일정을 포함하고 여백 확보
@@ -1898,13 +1954,16 @@ function stockTimelineCard(item,range){
   }
   let action=poGetStockStatus(item)==='ok'?'':m.restock?'':m.discontinued?'단종/리뉴얼 예정 · 신규 발주 권장일 산정 제외':m.order?`${md(m.order)} 발주 권장${m.order<m.today?` · ${Math.ceil((m.today-m.order)/86400000)}일 경과`:m.order.getTime()===m.today.getTime()?' · 오늘 발주 검토':` · ${Math.ceil((m.order-m.today)/86400000)}일 남음`}`:m.alreadySold?'현재 품절 · 재입고 일정 확인 필요':'품절 예상일 확인 후 발주일 산정';
   let supply=m.restock?m.restock<m.today?'지난 재입고 일정 · 입고 완료 여부 확인':m.gap>0?`예상 공급 공백 ${m.gap}일`:m.sold&&m.restock<=m.sold?'품절 예상일 이전 재입고 예정':'재입고 예정':m.discontinued?'단종/리뉴얼 예정':'재입고 일정 미정';
-  return `<article class="stock-timeline-card"><div class="stock-timeline-heading"><b>${reportEsc(item.name)}</b><span class="badge">${stockStatusLabel(poGetStockStatus(item))}</span></div><div class="stock-timeline-facts"><span class="stock-until-out">품절까지 <b>${m.remaining==null?'미정':m.remaining+'일'}</b></span><span>리드타임 <b>${m.lead}일</b></span>${item.restockQty?`<span>입고 <b>${reportEsc(item.restockQty)}개</b></span>`:''}</div><div class="stock-timeline-scroll"><div class="stock-timeline" style="--last-event-row:${Math.max(0,events.length-1)}"><div class="stock-rail">${bands.join('')}</div>${markers}<div class="stock-axis"><span>${md(range.start)}</span><span>${md(range.end)}</span></div></div></div>${action?`<div class="stock-timeline-action">${action}</div>`:''}<div class="stock-timeline-note">${supply}${m.restock?' · 입고 후 품절 예상일은 다시 확인':''}${item.preorderStartAt&&!pre?' · 사전예약: '+reportEsc(item.preorderStartAt):''}</div></article>`;
+  return `<article class="stock-timeline-card"><div class="stock-timeline-heading"><b>${reportEsc(item.name)}</b><span class="badge">${stockStatusLabel(poGetStockStatus(item))}</span></div><div class="stock-timeline-facts"><span class="stock-until-out">품절까지 <b>${m.remaining==null?'미정':m.remaining+'일'}</b></span>${stockRestockCountdown(m.restock,m.today)}<span>리드타임 <b>${m.lead}일</b></span>${item.restockQty?`<span>입고 <b>${reportEsc(item.restockQty)}개</b></span>`:''}</div><div class="stock-timeline-scroll"><div class="stock-timeline" style="--last-event-row:${Math.max(0,events.length-1)}"><div class="stock-rail">${bands.join('')}</div>${markers}<div class="stock-axis"><span>${md(range.start)}</span><span>${md(range.end)}</span></div></div></div>${action?`<div class="stock-timeline-action">${action}</div>`:''}<div class="stock-timeline-note">${supply}${m.restock?' · 입고 후 품절 예상일은 다시 확인':''}${item.preorderStartAt&&!pre?' · 사전예약: '+reportEsc(item.preorderStartAt):''}</div></article>`;
 }
 function stockTimelineLegend(){return '<div class="stock-timeline-legend"><span class="available">판매 가능 구간</span><span class="shortage">품절·품절 예상 구간</span><span class="incoming">재입고 예정 이후</span></div><div class="stock-timeline-note">재입고 미정 제품의 발주 권장일 = 품절 예상일 − 리드타임 · 킥프레임 30일, 나머지 50일 기준</div>';}
 function openStockDetail(status){
   let items=(DATA.ops?.stockItems||[]).filter(i=>poGetStockStatus(i)===status);
   $('stockModalTitle').textContent=`주력 제품 재고 · ${stockStatusLabel(status)} ${items.length}개`;
-  $('stockDetailList').innerHTML=items.map((item,index)=>`<button type="button" class="stock-product-select" data-stock-product="${index}"><b>${reportEsc(item.name)}</b><span>품절 ${reportEsc(item.soldOutAt||'미정')} · <em class="stock-until-out">품절까지 ${item.daysLeft===''?'미정':reportEsc(item.daysLeft)+'일'}</em></span><span>재입고 ${reportEsc(item.restockAt||'미정')}</span><small>타임라인 보기 →</small></button>`).join('')||'<div class="empty">해당 상태의 제품이 없습니다.</div>';
+  $('stockDetailList').innerHTML=items.map((item,index)=>{
+    const countdown=stockRestockCountdown(poParseKoreanDate(item.restockAt));
+    return `<button type="button" class="stock-product-select" data-stock-product="${index}"><b>${reportEsc(item.name)}</b><span>품절 ${reportEsc(item.soldOutAt||'미정')} · <em class="stock-until-out">품절까지 ${item.daysLeft===''?'미정':reportEsc(item.daysLeft)+'일'}</em></span><span>재입고 ${reportEsc(item.restockAt||'미정')}${countdown?'<br>'+countdown:''}</span><small>타임라인 보기 →</small></button>`;
+  }).join('')||'<div class="empty">해당 상태의 제품이 없습니다.</div>';
   $('stockDetailList').querySelectorAll('[data-stock-product]').forEach(button=>button.onclick=()=>openStockProductTimeline(items[Number(button.dataset.stockProduct)],status));
   $('stockModal').classList.remove('hidden');syncModalCenter();
 }
@@ -2477,10 +2536,30 @@ function refreshPresentationFlow(){
  presentationTargets=[presentationCover,kpis,...sections].filter(Boolean);
  presentationFlow=[{el:kpis,title:'매출 · 광고 핵심 지표'},...sections.map(el=>({el,title:el.querySelector('.head h2')?.textContent||el.getAttribute('aria-label')||'주간보고'}))].filter(x=>x.el);
 }
+let b2bPresentationPage=0;
+function updateB2BPresentationPage(){
+ const cards=Array.from($('b2bIssues').querySelectorAll('.weekly-b2b-project'));
+ const pageCount=Math.ceil(cards.length/2);
+ b2bPresentationPage=Math.max(0,Math.min(b2bPresentationPage,pageCount-1));
+ cards.forEach((card,i)=>card.classList.toggle('is-off-page',Math.floor(i/2)!==b2bPresentationPage));
+ $('b2bPresentationPages').hidden=pageCount<2;
+ const label=`${b2bPresentationPage+1} / ${pageCount}`;
+ if($('b2bPageCount').textContent!==label)$('b2bPageCount').textContent=label;
+ $('b2bPagePrev').disabled=b2bPresentationPage===0;
+ $('b2bPageNext').disabled=b2bPresentationPage>=pageCount-1;
+}
+for(const [id,delta] of [['b2bPagePrev',-1],['b2bPageNext',1]]){
+ $(id).onclick=()=>{
+  b2bPresentationPage+=delta;
+  updateB2BPresentationPage();
+  $('weeklyB2BPipeline').scrollTop=0;
+ };
+}
 function fitPresentationSlide(){
  if(!document.body.classList.contains('presentation-mode'))return;
  const active=document.querySelector('.grid > .presentation-active');
  if(!active)return;
+ if(active.id==='weeklyB2BPipeline')updateB2BPresentationPage();
  const scrollTop=active.scrollTop;
  active.classList.remove('is-compact');
  if(active.scrollHeight>active.clientHeight+2)active.classList.add('is-compact');
@@ -2502,6 +2581,7 @@ function showPresentationSlide(index){
  presentationIndex=Math.max(-1,index);hidePresentationTargets();
  const current=presentationIndex===-1?{el:presentationCover,title:'주간보고'}:presentationFlow[presentationIndex];
  current.el.classList.add('presentation-active');
+ if(current.el.id==='weeklyB2BPipeline'){b2bPresentationPage=0;updateB2BPresentationPage();}
  current.el.scrollTop=0;queuePresentationFit();
  document.querySelectorAll('.kpis .kpi').forEach(card=>card.classList.toggle('presentation-kpi-hidden',!!current.card&&card!==current.card));
  $('presentationCount').textContent=`${presentationIndex+2} / ${presentationFlow.length+1} · ${current.title}`;
