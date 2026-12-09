@@ -1,6 +1,5 @@
-ㅁㅁ<script src="https://frameby-marketing.github.io/Dashboard_Hub/nav.js"></script>
 <!doctype html>
-<html lang="ko" data-theme="dark">
+<html lang="ko" data-theme="light">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -324,21 +323,141 @@ body.presentation-mode .presentation-cover .cover-title-date{font-size:clamp(24p
 @media(max-width:599px){.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.status-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.card{min-width:0}.modal{padding:8px}.modal-card{width:100%;max-height:94vh}.chart.xl{height:340px}}
 </style><style>
 .incoming-section{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}.incoming-section h3{font-size:15px;margin:0 0 10px}.incoming-list{display:grid;gap:8px}.incoming-item{background:var(--panel2);border:1px solid var(--line);border-radius:11px}.incoming-item summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;font-size:12px}.incoming-item summary::-webkit-details-marker{display:none}.incoming-product{font-weight:800;overflow-wrap:anywhere}.incoming-meta{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap;text-align:right}.incoming-dday{color:var(--blue);font-weight:900;white-space:nowrap}.incoming-expand{color:var(--sub);font-size:11px;white-space:nowrap}.incoming-item[open] .incoming-expand{font-size:0}.incoming-item[open] .incoming-expand:after{content:'접기';font-size:11px}.incoming-options{padding:0 12px 10px}.incoming-option{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:8px 2px;font-size:11px;color:var(--sub)}.incoming-option b{color:var(--text)}@media(max-width:600px){.incoming-item summary{align-items:flex-start;flex-direction:column}.incoming-meta{justify-content:flex-start;text-align:left}}
-</style></head>
+</style>
+<style>
+/* Weekly Report visual theme */
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f5f7;
+  --panel: #fff;
+  --panel2: #f7f7fa;
+  --line: #e3e3e8;
+  --text: #1d1d1f;
+  --sub: #606068;
+  --blue: #0066cc;
+  --shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 8px 24px rgb(0 0 0 / 4%);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101012;
+  --panel: #1c1c1e;
+  --panel2: #252528;
+  --line: #38383d;
+  --text: #f5f5f7;
+  --sub: #adaeb6;
+  --blue: #75baff;
+  --green: #30d158;
+  --red: #ff6961;
+  --yellow: #ffd60a;
+  --cyan: #64d2ff;
+  --shadow: 0 1px 2px rgb(0 0 0 / 20%), 0 8px 26px rgb(0 0 0 / 26%);
+}
+html[data-theme="dark"] .actions {
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--panel);
+}
+html[data-theme="dark"] .btn {
+  background: var(--panel2);
+  border-color: transparent;
+}
+html[data-theme="dark"] .btn:hover {
+  background: #353539;
+  border-color: var(--line);
+}
+html[data-theme="dark"] .btn:is(.primary, .active) {
+  background: #0a84ff;
+  border-color: transparent;
+  color: #080e16;
+}
+html[data-theme="dark"] .btn:is(.primary, .active):hover {
+  background: #409cff;
+}
+html[data-theme="dark"] #kWeekSalesCard {
+  background: linear-gradient(150deg, #1c2d41, var(--panel) 78%);
+  border-color: #385575;
+}
+html[data-theme="dark"] .kpis > .kpi:hover {
+  border-color: var(--blue);
+}
+html[data-theme="dark"] .modal {
+  background: rgb(0 0 0 / 60%);
+  backdrop-filter: blur(8px);
+}
+html[data-theme="dark"] .presentation-toolbar {
+  background: rgb(28 28 30 / 92%);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --radius: 22px;
+}
+body:not(.presentation-mode) .wrap { padding: 44px clamp(16px, 3vw, 48px) 56px; }
+.top { align-items: flex-start; flex-wrap: wrap; gap: 18px; margin-bottom: 26px; }
+.title h1 { font-size: clamp(36px, 4.2vw, 58px); font-weight: 700; line-height: 1.06; letter-spacing: -.055em; }
+.title p { margin-top: 10px; font-size: 15px; line-height: 1.5; }
+.period {
+  margin-top: 13px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--sub);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.actions { gap: 6px; }
+.btn { border-radius: 999px; min-height: 38px; font-size: 13px; padding: 8px 14px; font-weight: 600; }
+.btn:hover { border-color: var(--blue); }
+.btn:focus-visible, a:focus-visible, .kpi:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+body:not(.presentation-mode) .kpis { gap: 14px; margin-bottom: 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+body:not(.presentation-mode) .kpi { min-height: 148px; padding: 19px 20px; }
+body:not(.presentation-mode) .kpi .value { font-size: clamp(28px, 3vw, 43px); font-weight: 700; font-variant-numeric: tabular-nums; }
+body:not(.presentation-mode) .kpi .label { font-size: 14px; font-weight: 600; line-height: 1.45; margin-bottom: 6px; }
+body:not(.presentation-mode) .kpi .meta { margin-top: 6px; font-size: 13px !important; font-weight: 500 !important; }
+#kWeekSalesCard { border-color: color-mix(in srgb, var(--blue) 27%, var(--line)); }
+#kWeekSalesCard .value { color: var(--blue); }
+body:not(.presentation-mode) .grid { gap: 16px; }
+body:not(.presentation-mode) .grid > .card { padding: clamp(16px, 2vw, 26px); }
+.head { flex-wrap: wrap; align-items: baseline; row-gap: 8px; margin-bottom: 16px; }
+.head h2 { font-size: 21px; letter-spacing: -.035em; font-weight: 700; }
+.head small { display: inline-block; margin-top: 4px; line-height: 1.5; }
+.product-card, .forecast-mini, .stock-summary-wrap, .detail-stat, .issue, .eval-item { border-radius: 16px; }
+.modal-card, .auth-card { border-radius: 24px; background: var(--panel); box-shadow: var(--shadow); }
+.presentation-toolbar { border-radius: 20px; }
+@media (min-width: 1360px) {
+  body:not(.presentation-mode) .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  body:not(.presentation-mode) .wrap { padding-top: 26px; }
+  .top { margin-bottom: 19px; }
+  .actions .btn { min-height: 44px; }
+}
+@media (max-width: 500px) {
+  body:not(.presentation-mode) .kpis { grid-template-columns: 1fr !important; }
+  body:not(.presentation-mode) .kpi { min-height: 124px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn, .kpi, .product-card { transition: none; }
+}
+</style>
+</head>
 <body>
+<script src="https://frameby-marketing.github.io/Dashboard_Hub/nav.js"></script>
 <div id="authGate" class="auth-gate">
   <div class="auth-card"><h2>Weekly Report</h2><p>매출 · 광고 · 영업이익 비공개 Google Sheet를 읽기 위해<br>기존 대시보드와 동일한 Google 로그인이 필요합니다.</p><button type="button" id="loginBtn" class="btn primary" style="width:100%;padding:13px">Google 계정으로 로그인</button><div id="authErr" class="bad" style="font-size:12px;margin-top:12px;min-height:18px"></div></div>
 </div>
 <div class="wrap">
   <header class="top">
     <div class="title"><h1>Weekly Report</h1><p>매출 · 제품 성과 · 광고 · 영업이익 · 발주 · B2B 통합 보고</p><div class="period" id="periodBadge">—</div></div>
-    <div class="actions"><button class="btn primary" id="presentationBtn">⛶ 발표 모드</button><button class="btn" id="themeBtn">라이트 모드</button><button class="btn" id="refreshBtn">↻ 새로고침</button></div>
+    <div class="actions"><button class="btn primary" id="presentationBtn">⛶ 발표 모드</button><button class="btn" id="themeBtn">다크 모드</button><button class="btn" id="refreshBtn">↻ 새로고침</button></div>
   </header>
   <section class="kpis">
-    <div class="card kpi week-clickable" id="kWeekSalesCard"><div class="label">어제까지 최근 7일 매출 일평균</div><div class="value" id="kWeekSales">—</div><div class="meta" id="kWeekSalesMeta">어제까지 최근 7일 기준</div></div>
-    <div class="card kpi clickable" id="kMtdCard"><div class="label">월 누적 매출</div><div class="value" id="kMtd">—</div><div class="meta" id="kMtdMeta">—</div></div>
-    <div class="card kpi clickable" id="kTotalAvgCard"><div class="label">현재 전체매출 일평균</div><div class="value" id="kTotalAvg">—</div><div class="meta" id="kTotalAvgMeta">월 계획 대비</div></div>
-    <div class="card kpi clickable" id="kAdRatioCard"><div class="label">11월 전체 매출액 대비 광고비</div><div class="value" id="kAdSpend">—</div><div class="meta" id="kAdMeta">—</div></div>
+    <div class="card kpi week-clickable" id="kWeekSalesCard" role="button" tabindex="0"><div class="label">어제까지 최근 7일 매출 일평균</div><div class="value" id="kWeekSales">—</div><div class="meta" id="kWeekSalesMeta">어제까지 최근 7일 기준</div></div>
+    <div class="card kpi clickable" id="kMtdCard" role="button" tabindex="0"><div class="label">월 누적 매출</div><div class="value" id="kMtd">—</div><div class="meta" id="kMtdMeta">—</div></div>
+    <div class="card kpi clickable" id="kTotalAvgCard" role="button" tabindex="0"><div class="label">현재 전체매출 일평균</div><div class="value" id="kTotalAvg">—</div><div class="meta" id="kTotalAvgMeta">월 계획 대비</div></div>
+    <div class="card kpi clickable" id="kAdRatioCard" role="button" tabindex="0"><div class="label">11월 전체 매출액 대비 광고비</div><div class="value" id="kAdSpend">—</div><div class="meta" id="kAdMeta">—</div></div>
   </section>
   <section class="presentation-cover" id="presentationCover">
     <div class="presentation-cover-inner">
@@ -1992,4 +2111,14 @@ $('detailModalBody').addEventListener('click',event=>{
 })();
 </script>
 
+<script>
+document.querySelectorAll('.kpis > .kpi[role="button"]').forEach(card => {
+  card.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      card.click();
+    }
+  });
+});
+</script>
 </body></html>
