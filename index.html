@@ -232,7 +232,7 @@ body.presentation-mode #detailModal.ratio-detail #detailChartWrap{height:auto!im
 .stock-timeline-scroll{overflow-x:auto;padding:0 18px}.stock-timeline{position:relative;min-width:500px;height:200px;margin:14px 0 6px}.stock-rail{position:absolute;top:12px;left:0;right:0;height:14px;background:var(--line);border-radius:7px;overflow:hidden}.stock-band{position:absolute;top:0;height:100%}.stock-band.available{background:#34d399}.stock-band.shortage{background:#fb7185}.stock-band.incoming{background:repeating-linear-gradient(135deg,#34d39980 0 5px,#34d39930 5px 10px)}
 .stock-event{position:absolute;top:9px;color:var(--text)}.stock-event>i{display:block;width:3px;height:calc(32px + var(--event-row)*27px);background:currentColor}.stock-event>span{position:absolute;top:calc(32px + var(--event-row)*27px);transform:translateX(-50%);font-size:11px;white-space:nowrap;text-align:center;font-weight:700;line-height:1.25}.stock-event b{margin-left:5px}.stock-event.today{color:var(--sub)}.stock-event.order{color:var(--yellow)}.stock-event.sold{color:var(--red)}.stock-event.restock{color:var(--green)}.stock-event.pre{color:var(--blue)}.stock-axis{position:absolute;top:183px;left:0;right:0;display:flex;justify-content:space-between;font-size:10px;color:var(--sub)}
 .stock-timeline-action{font-size:12px;font-weight:800;color:var(--yellow);line-height:1.5}.stock-timeline-note{font-size:11px;color:var(--sub);line-height:1.5;margin-top:5px}.stock-timeline-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:10px;color:var(--sub)}.stock-timeline-legend span:before{content:'';display:inline-block;width:14px;height:7px;margin-right:5px;border-radius:3px}.stock-timeline-legend .available:before{background:#34d399}.stock-timeline-legend .shortage:before{background:#fb7185}.stock-timeline-legend .incoming:before{background:repeating-linear-gradient(135deg,#34d39980 0 3px,#34d39930 3px 6px)}
-#stockDetailList{display:block!important}body.presentation-mode .stock-timeline{min-width:600px}body.presentation-mode .stock-timeline-card{margin-top:16px}
+#stockDetailList{display:block!important}body.presentation-mode .stock-timeline{min-width:730px}body.presentation-mode .stock-timeline-card{margin-top:16px}
 </style>
 <style>
 button.stock-chip{cursor:pointer;font:inherit;color:var(--text);text-align:left;display:flex;align-items:center;border:1px solid var(--line);background:var(--panel2)}.stock-product-select{width:100%;display:flex;flex-direction:column;gap:8px;text-align:left;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:18px;margin:10px 0;cursor:pointer;font:inherit}.stock-product-select:hover{border-color:var(--blue)}.stock-product-select>b{font-size:16px}.stock-product-select>span{font-size:12px;color:var(--sub)}.stock-product-select>small{align-self:flex-end;color:var(--blue);font-size:12px}.stock-timeline-legend{margin-top:14px}
@@ -704,6 +704,41 @@ body.presentation-mode .presentation-active.is-compact :is(.issue, .incoming-ite
   .sales-chart-tools .weekly-chart-summary { margin-left: 0; }
 }
 </style>
+<style>
+body.presentation-mode .modal > .modal-card,
+body.presentation-mode #detailModal.ratio-detail > .modal-card {
+  display: grid;
+  grid-auto-rows: max-content;
+  align-content: safe center;
+  height: 100dvh !important;
+}
+body.presentation-mode .modal > .modal-card > * { width: 100%; min-width: 0; }
+.modal .product-price-change,
+.modal .product-price-change :is(b, strong) { color: var(--red); }
+.modal .product-price-change {
+  border-color: color-mix(in srgb, var(--red) 22%, var(--line));
+  background: color-mix(in srgb, var(--red) 5%, var(--panel));
+}
+.b2b-view-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.b2b-view-controls .detail-actions { margin: 0; }
+.b2b-view-controls > :last-child { margin-left: auto; }
+#detailModalAfterChart .b2b-comparison-table { margin-top: 16px; }
+.stock-product-select { gap: 4px; padding: 14px 18px; border-radius: 16px; }
+.stock-product-select > b { font-size: clamp(19px, 1.6vw, 24px); }
+.stock-product-select > span, .stock-product-select > small { font-size: clamp(15px, 1.2vw, 18px); }
+.stock-timeline-heading > b { font-size: clamp(20px, 2vw, 28px); }
+.stock-timeline-heading > .badge { font-size: 14px; }
+.stock-timeline-facts, .stock-timeline-action, .stock-timeline-note, .stock-timeline-legend { font-size: 15px; }
+.stock-timeline-scroll { padding-inline: 54px 84px !important; }
+.stock-timeline { min-width: 730px; height: 238px; }
+.stock-event > i { height: calc(30px + var(--event-row) * 34px); }
+.stock-event > span { top: calc(30px + var(--event-row) * 34px); font-size: 14px; }
+.stock-axis { top: 215px; font-size: 14px; }
+@media (min-width: 900px) {
+  .stock-product-select { display: grid; grid-template-columns: minmax(210px,1fr) minmax(230px,1.4fr) minmax(135px,1fr) auto; gap: 12px; align-items: center; }
+  .stock-product-select > small { align-self: center; }
+}
+</style>
 </head>
 <body>
 <script src="https://frameby-marketing.github.io/Dashboard_Hub/nav.js"></script>
@@ -837,6 +872,7 @@ body.presentation-mode .presentation-active.is-compact :is(.issue, .incoming-ite
     <div class="modal-head"><div><h2 id="detailModalTitle">상세 데이터</h2><small id="detailModalSub">최신 입력 데이터 기준</small></div><button type="button" class="btn" id="detailModalClose">닫기</button></div>
     <div id="detailModalBody"></div>
     <div id="detailChartWrap" class="chart xl hidden"><div class="detail-chart-canvas"><canvas id="detailChart"></canvas></div></div>
+    <div id="detailModalAfterChart" hidden></div>
   </div>
 </div>
 
@@ -1326,12 +1362,17 @@ const valueLabelPlugin={id:'valueLabelPlugin',afterDatasetsDraw(chart,args,opts)
       const value=+dataset.data[i]||0;if(value<=0||!total)return;
       const ratio=value/total,angle=(arc.startAngle+arc.endAngle)/2;
       const radius=arc.outerRadius*(ratio<.08?.77:.61),x=arc.x+Math.cos(angle)*radius,y=arc.y+Math.sin(angle)*radius;
-      const hex=dataset.backgroundColor[i].replace('#',''),rgb=[0,2,4].map(n=>parseInt(hex.slice(n,n+2),16)),light=rgb[0]*.299+rgb[1]*.587+rgb[2]*.114>150;
+      const hex=dataset.backgroundColor[i].slice(1),rgb=[0,2,4].map(n=>parseInt(hex.slice(n,n+2),16)),light=rgb[0]*.299+rgb[1]*.587+rgb[2]*.114>150;
       const font=Math.max(12,Math.min(22,arc.outerRadius*.105,ratio<.08?14:22));
       ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`650 ${font}px ${fontFamily}`;
-      const lines=[`${value.toLocaleString()}개`,`${(ratio*100).toFixed(1)}%`],width=Math.max(...lines.map(t=>ctx.measureText(t).width))+16,height=font*2.5+8;
-      ctx.fillStyle=light?'rgba(255,255,255,.92)':'rgba(0,0,0,.74)';ctx.beginPath();ctx.roundRect(x-width/2,y-height/2,width,height,7);ctx.fill();
-      ctx.fillStyle=light?'#111827':'#ffffff';lines.forEach((line,j)=>ctx.fillText(line,x,y+(j-.5)*font*1.25));ctx.restore();
+      const share=new Intl.NumberFormat('ko-KR',{style:'percent',maximumFractionDigits:1}).format(ratio);
+      const label=`${chart.data.labels[i]} ${share}`;
+      const width=ctx.measureText(label).width+14,height=font+10;
+      const sectorWidth=2*radius*Math.sin(Math.min(Math.PI/2,(arc.endAngle-arc.startAngle)/2));
+      if(width>sectorWidth||x-width/2<chart.chartArea.left||x+width/2>chart.chartArea.right){ctx.restore();return;}
+      ctx.fillStyle=light?'rgba(255,255,255,.92)':'rgba(0,0,0,.72)';
+      ctx.beginPath();ctx.roundRect(x-width/2,y-height/2,width,height,8);ctx.fill();
+      ctx.fillStyle=light?'#1d1d1f':'#fff';ctx.fillText(label,x,y);ctx.restore();
     });
   }
   if(opts.pieLabels&&chart.config.type==='doughnut'){let total=chart.data.datasets[0].data.reduce((a,b)=>a+(+b||0),0);chart.getDatasetMeta(0).data.forEach((arc,i)=>{let v=chart.data.datasets[0].data[i],ratio=total?v/total:0;if(ratio<.08)return;let pt=arc.tooltipPosition();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=font(Math.max(10,Math.min(15,10+ratio*14)));ctx.fillText(`${chart.data.labels[i]} ${(ratio*100).toFixed(1)}%`,pt.x,pt.y)})}
@@ -1410,19 +1451,16 @@ function themeChartDatasets(datasets, type, palette) {
     '#667085': neutral, '#8492a8': neutral, '#a0a6b1': neutral, '#aeb4bd': neutral,
     '#fb7185': rose, '#800020': red, '#f58220': yellow, '#f5cf35': gold,
     '#fbbf24': yellow, '#34d399': green, '#32985a': green, '#17191d': graphite,
-    '#8b5cf6': indigo, '#06b6d4': cyan
+    '#8b5cf6': indigo, '#06b6d4': cyan, '#ef4444': red
   };
   const circular = type === 'pie' || type === 'doughnut';
-  const series = [blue, cyan, green, indigo, yellow, rose, neutral];
   const translate = color => typeof color === 'string' ? colors[color.toLowerCase()] || color : color;
-  return datasets.map((dataset, index) => {
+  return datasets.map(dataset => {
     const themed = {...dataset};
     for (const property of ['backgroundColor', 'borderColor', 'pointBackgroundColor', 'pointBorderColor']) {
       const value = dataset[property];
       if (Array.isArray(value)) {
-        themed[property] = circular && type === 'doughnut'
-          ? value.map((_, i) => series[i % series.length])
-          : value.map(translate);
+        themed[property] = value.map(translate);
       } else if (value != null) themed[property] = translate(value);
     }
     if (dataset.segment?.borderColor) {
@@ -1431,7 +1469,9 @@ function themeChartDatasets(datasets, type, palette) {
         typeof sourceColor === 'function' ? sourceColor(ctx) : sourceColor
       )};
     }
-    if (circular && themed.borderWidth) themed.borderColor = panel;
+    if (circular && themed.borderWidth) {
+      themed.borderColor = themed.backgroundColor.map(color => color==='#151518' ? neutral : panel);
+    }
     if (!circular && (dataset.type || type) === 'bar') {
       themed.borderRadius = 6;
       themed.maxBarThickness ??= 52;
@@ -1476,9 +1516,9 @@ function draw(id, type, labels, datasets, opt = {}) {
         tooltip: {
           backgroundColor: panel, titleColor: ink, bodyColor: ink, borderColor: line,
           borderWidth: 1, padding: 12, cornerRadius: 12, titleFont: axisFont, bodyFont: {family: fontFamily},
-          callbacks: {label: c => opt.money ? `${c.dataset.label}: ${fmtMoney(c.raw)}`
+          callbacks: {label: c => opt.money ? `${circular ? c.label : c.dataset.label}: ${fmtMoney(c.raw)}`
             : opt.percent ? `${c.dataset.label}: ${Number(c.raw).toFixed(2)}%`
-            : `${c.dataset.label}: ${c.raw}`}
+            : circular ? `${c.label}: ${Number(c.raw).toLocaleString('ko-KR')}개` : `${c.dataset.label}: ${c.raw}`}
         }
       },
       scales: circular ? {} : {
@@ -1554,14 +1594,19 @@ function renderProductDetail(){
   draw('product30Chart','line',dayLabels,sets,view==='rate'?{percent:true,multiPointLabels:true,multiPointPercent:true}:{multiPointLabels:true});
 }
 function renderProductOptionShare(x){
- const options=PRODUCT_SALES_OPTIONS[x.name];
  const start=addDays(x.latestDate,1-activeOptionDays);
  const rows=x.salesRows.filter(r=>r.date>=start&&r.date<=x.latestDate);
- const values=options.map((_,i)=>sum(rows,r=>r.options[i])),total=sum(values);
- const colors=x.name==='FT'?['#f58220','#800020','#f5cf35','#17191d','#3478db']:['#aeb4bd','#17191d','#32985a'];
+ const colors={
+   '실버':'#b8bec8','블랙':'#151518','그린':'#30a579',
+   '라이트':'#ff9f36','밸런스드':'#8c6ff0','펌':'#f5cc49','솔리드':'#24a695','스타터팩':'#258cf5'
+ };
+ const options=PRODUCT_SALES_OPTIONS[x.name].map(([name],i)=>({name,value:sum(rows,r=>r.options[i]),color:colors[name]}));
+ if(x.name==='FT')options.sort((a,b)=>b.value-a.value);
+ const total=sum(options,o=>o.value);
  $('modalSub').textContent=`실판매 시트 · ${rangeLabel(start,x.latestDate)} · 옵션별 판매수량 합계 기준`;
- $('productDetailStats').innerHTML=statCard(`최근 ${activeOptionDays}일 판매수량`,`${total.toLocaleString()}개`,rows.length?`${rows.length}일 입력 데이터`:'입력 데이터 없음')+options.map(([name],i)=>statCard(name,`${values[i].toLocaleString()}개`,total?`${(values[i]/total*100).toFixed(1)}%`:'판매 데이터 없음')).join('');
- draw('product30Chart','pie',options.map(([name],i)=>`${name} · ${values[i].toLocaleString()}개 (${total?(values[i]/total*100).toFixed(1):'0.0'}%)`),[{label:'판매수량',data:values,backgroundColor:colors.slice(0,options.length),borderColor:'#ffffff',borderWidth:2}],{productPieLabels:total>0});
+ $('productDetailStats').innerHTML=statCard(`최근 ${activeOptionDays}일 판매수량`,`${total.toLocaleString()}개`,rows.length?`${rows.length}일 입력 데이터`:'입력 데이터 없음')+
+   options.map(({name,value})=>statCard(name,`${value.toLocaleString()}개`,total?`${(value/total*100).toFixed(1)}%`:'판매 데이터 없음')).join('');
+ draw('product30Chart','pie',options.map(o=>o.name),[{label:'판매수량',data:options.map(o=>o.value),backgroundColor:options.map(o=>o.color||'#258cf5'),borderWidth:2}],{productPieLabels:total>0});
 }
 document.querySelectorAll('[data-option-days]').forEach(b=>b.onclick=()=>{activeOptionDays=+b.dataset.optionDays;renderProductDetail()});
 document.querySelectorAll('[data-product-view]').forEach(b=>b.onclick=()=>{activeProductView=b.dataset.productView;document.querySelectorAll('[data-product-view]').forEach(x=>x.classList.toggle('active',x===b));renderProductDetail()});
@@ -1589,7 +1634,10 @@ if($('salesModalClose')) $('salesModalClose').onclick=()=>$('salesModal')?.class
 if($('salesModal')) $('salesModal').onclick=e=>{if(e.target.id==='salesModal')$('salesModal').classList.add('hidden')};
 
 
-function openDetailModal(title,sub,body,chartFn=null){
+function openDetailModal(title,sub,body,chartFn=null,afterChart=''){
+  const footer=$('detailModalAfterChart');
+  footer.innerHTML=afterChart;
+  footer.hidden=!afterChart;
   $('detailModalTitle').textContent=title;$('detailModalSub').textContent=sub||'최신 입력 데이터 기준';$('detailModalBody').innerHTML=body||'';
   $('detailModal').classList.toggle('ratio-detail',title==='월별 광고비/매출액');let wrap=$('detailChartWrap');renderChartSummary(wrap,{});wrap.classList.toggle('hidden',!chartFn);wrap.classList.remove('b2b-monthly-chart');$('detailModal').classList.remove('hidden');syncModalCenter();
   if(chartFn)setTimeout(chartFn,20);
@@ -1605,7 +1653,7 @@ function b2bYearComparison(rows,today){
   }
   return {end,monthly};
 }
-function openB2BComparison(view='cumulative'){
+function openB2BComparison(view='monthly'){
   const title='2025·2026 B2B 확정 금액 비교';
   const source='B2B 현황 시트 · 고객사 컨펌현황이 확정인 건 · 일자 기준 · VAT 포함';
   if(!DATA.ops||DATA.ops.b2bError){
@@ -1615,7 +1663,8 @@ function openB2BComparison(view='cumulative'){
   }
   const {end,monthly}=b2bYearComparison(DATA.ops.b2b,reportToday());
   const currentTotal=sum(monthly[2026]),priorTotal=sum(monthly[2025]);
-  const tabs=`<div class="detail-actions">${[['cumulative','누적 비교'],['monthly','월별 비교']].map(([key,label])=>`<button type="button" class="btn ${key===view?'active':''}" data-b2b-comparison="${key}" aria-pressed="${key===view}">${label}</button>`).join('')}</div>`;
+  const comparisonButtons=(items,label)=>`<div class="detail-actions" role="group" aria-label="${label}">${items.map(([key,text])=>`<button type="button" class="btn ${key===view?'active':''}" data-b2b-comparison="${key}" aria-pressed="${key===view}">${text}</button>`).join('')}</div>`;
+  const tabs=`<div class="b2b-view-controls">${comparisonButtons([['cumulative','누적 비교']],'연간 합계')}${comparisonButtons([['monthly','월별'],['quarterly','분기별'],['half','상·하반기']],'비교 기간')}</div>`;
   const signed=value=>(value>0?'+':'')+fmtWon(value);
   const drawComparison=(labels,datasets,monthlyView=false)=>()=>draw('detailChart','bar',labels,datasets,{
     money:true,moneyBarLabels:monthlyView?'monthly':'cumulative',legend:monthlyView
@@ -1629,34 +1678,52 @@ function openB2BComparison(view='cumulative'){
     openDetailModal(title,subtitle,body,drawComparison(['2025년 연간','2026년 현재'],[series]));
     return;
   }
-  const labels=monthly[2025].map((_,i)=>`${i+1}월`);
-  const prior=monthly[2025],current=monthly[2026].map((amount,i)=>i<=end.getMonth()?amount:null);
+  const monthsPerGroup={monthly:1,quarterly:3,half:6}[view]||1;
+  const periods=Array.from({length:12/monthsPerGroup},(_,index)=>({
+    start:index*monthsPerGroup,
+    label:view==='quarterly'?`${index+1}분기`:view==='half'?['상반기','하반기'][index]:`${index+1}월`
+  }));
+  const labels=periods.map(period=>period.label);
+  const prior=periods.map(({start})=>sum(monthly[2025].slice(start,start+monthsPerGroup)));
+  const current=periods.map(({start})=>start>end.getMonth()?null:sum(monthly[2026].slice(start,start+monthsPerGroup)));
   const table=labels.map((label,i)=>{
     const difference=current[i]===null?null:current[i]-prior[i];
     return `<tr><th scope="row">${label}</th><td>${fmtWon(prior[i])}</td><td>${fmtWon(current[i])}</td><td${difference<0?' class="b2b-negative"':''}>${difference===null?'—':signed(difference)}</td></tr>`;
   }).join('');
   const totalDifference=currentTotal-priorTotal;
   const totals=`<tfoot><tr><th scope="row">TOTAL</th><td>${fmtWon(priorTotal)}</td><td>${fmtWon(currentTotal)}</td><td${totalDifference<0?' class="b2b-negative"':''}>${signed(totalDifference)}</td></tr></tfoot>`;
-  const body=tabs+`<div class="b2b-comparison-table"><table><thead><tr><th scope="col">비교 기간</th><th scope="col">2025년</th><th scope="col">2026년</th><th scope="col">차이</th></tr></thead><tbody>${table}</tbody>${totals}</table></div>`;
-  openDetailModal(title,subtitle,body,drawComparison(labels,[{...year2025,data:prior},{...year2026,data:current}],true));
-  $('detailChartWrap').classList.add('b2b-monthly-chart');
+  const tableHtml=`<div class="b2b-comparison-table"><table><thead><tr><th scope="col">비교 기간</th><th scope="col">2025년</th><th scope="col">2026년</th><th scope="col">차이</th></tr></thead><tbody>${table}</tbody>${totals}</table></div>`;
+  openDetailModal(title,subtitle,tabs,drawComparison(labels,[{...year2025,data:prior},{...year2026,data:current}],true),tableHtml);
+  $('detailChartWrap').classList.toggle('b2b-monthly-chart',view==='monthly');
 }
 $('b2bComparisonButton').onclick=()=>openB2BComparison();
 $('detailModalBody').addEventListener('click',event=>{
   const tab=event.target.closest('[data-b2b-comparison]');
   if(tab)openB2BComparison(tab.dataset.b2bComparison);
 });
-function openMtdDetail(){if(MONTH_REPORT){openMonthlySalesDetail(false);return;}
-  let s=DATA.sales;if(!s)return;let curMonth=RR.end.getMonth(),viewMonth=curMonth;
-  function renderMonth(){
-    let y=RR.end.getFullYear(),rows=s.days.filter(r=>r.date.getFullYear()===y&&r.date.getMonth()===viewMonth&&(viewMonth===curMonth?r.date<=RR.end:true)),channels=[['자사몰','self','#6c7bff'],['네이버','naver','#34d399'],['쿠팡','coupang','#ef4444'],['M몰','mmall','#374151']],vals=channels.map(c=>sum(rows,r=>r[c[1]]||0)),total=sum(rows,r=>r.total),daysInMonth=new Date(y,viewMonth+1,0).getDate(),forecast=viewMonth===curMonth&&rows.length?total/RR.end.getDate()*daysInMonth:total;
-    $('detailModalTitle').textContent=`${viewMonth+1}월 누적 매출 플랫폼 비중`;$('detailModalSub').textContent=`${rows.length}일 반영${viewMonth===curMonth?' · ~'+md(RR.end):' · 월 전체'}`;
-    let monthButtons=Array.from({length:curMonth+1},(_,i)=>curMonth-i).map(m=>`<button class="btn ${viewMonth===m?'active':''}" data-mtd-month="${m}">${m+1}월</button>`).join('');
-    $('detailModalBody').innerHTML=`<div class="detail-actions">${monthButtons}</div><div class="detail-stats">${statCard('월 누적 매출',fmtMoney(total),`${rows.length}일 반영`)}${statCard('현재 평균 유지 시 월말 누적 예상 매출',fmtMoney(forecast),`일평균 ${fmtMoney(total/(viewMonth===curMonth?RR.end.getDate():daysInMonth))} 기준`)}${statCard('자사몰+네이버 합산 매출 비중',total?(100*(vals[0]+vals[1])/total).toFixed(1)+'%':'—','월 누적 전체 플랫폼 매출 대비')}</div>`;
-    draw('detailChart','doughnut',channels.map(c=>c[0]),[{label:'매출 비중',data:vals,backgroundColor:channels.map(c=>c[2]),borderWidth:0}],{legend:true,pieLabels:true});
-    document.querySelectorAll('[data-mtd-month]').forEach(b=>b.onclick=()=>{viewMonth=+b.dataset.mtdMonth;renderMonth()});
-  }
-  openDetailModal(`${curMonth+1}월 누적 매출 플랫폼 비중`,'월 누적 플랫폼별 매출 비중','',renderMonth);
+function openMtdDetail(){
+ if(MONTH_REPORT){openMonthlySalesDetail(false);return;}
+ const sales=DATA.sales;if(!sales)return;
+ const year=RR.end.getFullYear(),currentMonth=RR.end.getMonth();
+ const channels=[['자사몰','self','#6c7bff'],['네이버','naver','#34d399'],['쿠팡','coupang','#ef4444'],['M몰','mmall','#151518']];
+ const periods=[...Array.from({length:12},(_,i)=>({key:String(11-i),label:`${12-i}월`})),{key:'year',label:`${year}년`}];
+ function renderPeriod(key){
+   const annual=key==='year',month=Number(key);
+   const rows=sales.days.filter(row=>row.date.getFullYear()===year&&row.date<=RR.end&&(annual||row.date.getMonth()===month));
+   const values=channels.map(([,field])=>sum(rows,row=>row[field]||0));
+   const total=sum(rows,row=>row.total);
+   const title=annual?`${year}년 누적 매출 플랫폼 비중`:`${month+1}월 누적 매출 플랫폼 비중`;
+   $('detailModalTitle').textContent=title;
+   $('detailModalSub').textContent=annual?`1/1~${md(RR.end)} · ${rows.length}일 반영`:`${rows.length}일 반영${month===currentMonth?' · ~'+md(RR.end):month<currentMonth?' · 월 전체':''}`;
+   const tabs=periods.map(period=>`<button type="button" class="btn ${key===period.key?'active':''}" data-mtd-month="${period.key}" aria-pressed="${key===period.key}">${period.label}</button>`).join('');
+   const totalCard=statCard(annual?'연 누적 매출':'월 누적 매출',rows.length?fmtMoney(total):'—',`${rows.length}일 반영`);
+   const forecast=!annual&&rows.length?statCard('월말 누적 매출',fmtMoney(month===currentMonth?total/RR.end.getDate()*new Date(year,month+1,0).getDate():total),month===currentMonth?'현재 일평균 유지 시 예상':'월 전체 실적'):'';
+   const ratio=statCard('자사몰+네이버 합산 매출 비중',total?(100*(values[0]+values[1])/total).toFixed(1)+'%':'—','전체 플랫폼 매출 대비');
+   $('detailModalBody').innerHTML=`<div class="detail-actions">${tabs}</div><div class="detail-stats">${totalCard}${forecast}${ratio}</div>`;
+   draw('detailChart','doughnut',channels.map(c=>c[0]),[{label:'매출 비중',data:values,backgroundColor:channels.map(c=>c[2]),borderWidth:1}],{legend:true,pieLabels:true,money:true});
+   $('detailModalBody').querySelectorAll('[data-mtd-month]').forEach(button=>button.onclick=()=>renderPeriod(button.dataset.mtdMonth));
+ }
+ openDetailModal(`${currentMonth+1}월 누적 매출 플랫폼 비중`,'월 누적 플랫폼별 매출 비중','',()=>renderPeriod(String(currentMonth)));
 }
 function openTotalAvgDetail(){
  if(MONTH_REPORT){openMonthlySalesDetail(true);return;}
@@ -2458,7 +2525,7 @@ openAdRatioDetail=function(eventOrMonth){
   openDetailModal(`${month}월 누적 매출액 대비 광고비`,period,
     `<div class="detail-actions">${adRatioMonthButtons(november?'november':'current')}</div>`+
     statCard('매출액 대비 광고비',ratio==null?'—':ratio.toFixed(1)+'%','월 누적 전체 광고비 ÷ 월 누적 전체 매출'),
-    ()=>draw('detailChart','bar',['월 누적 전체 매출','월 누적 전체 광고비'],[{label:'금액',data:[rows.length?sales:null,ads.some(r=>r.hasAd)?ad:null],backgroundColor:['#6c7bff','#34d399'],borderRadius:8}],{money:true,valueLabels:true,legend:false}));
+    ()=>draw('detailChart','bar',['월 누적 전체 매출','월 누적 전체 광고비'],[{label:'금액',data:[rows.length?sales:null,ads.some(r=>r.hasAd)?ad:null],backgroundColor:['#6c7bff','#34d399'],borderRadius:8,maxBarThickness:235,categoryPercentage:.72,barPercentage:.76}],{money:true,valueLabels:true,legend:false}));
 };
 $('kAdRatioCard').onclick=openAdRatioDetail;
 $('detailModalBody').addEventListener('click',event=>{
@@ -2585,7 +2652,18 @@ body > :not(#weeklyEmbedRoot, dialog[open]) { display: none !important; }
   border-radius: 14px;
   background: var(--panel);
 }
-#weeklyEmbedRoot .area-person:has(.survey-answered) { border-color: color-mix(in srgb, var(--blue) 30%, var(--line)); }
+#weeklyEmbedRoot .area-person {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, max-content));
+  column-gap: 4px;
+}
+#weeklyEmbedRoot .area-person > :not(.person-heading, .person-stage:has(> .status-pill)) { grid-column: 1 / -1; }
+#weeklyEmbedRoot .area-person > :is(.person-heading, .person-stage:has(> .status-pill)) { margin-top: 0; }
+#weeklyEmbedRoot .area-person .status-pill { padding-inline: 4px; }
+#weeklyEmbedRoot .area-person:has(.survey-answered) {
+  background: color-mix(in srgb, var(--blue) 15%, var(--panel));
+  border-color: color-mix(in srgb, var(--blue) 37%, var(--line));
+}
 #weeklyEmbedRoot .person-name { margin: 8px 0 3px; font-size: 17px; line-height: 1.35; }
 #weeklyEmbedRoot .status-pill {
   display: inline-block;
