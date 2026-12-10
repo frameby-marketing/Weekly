@@ -2061,14 +2061,13 @@ MEETING_EVAL_EXTRA_CSS+=`
 :host([data-theme]) .meeting-eval-root :is(.executive-hero-primary, .executive-hero-side, .executive-group) {
   border: 1px solid var(--line) !important;
   border-radius: 18px;
-  background: var(--panel2) !important;
+  background: var(--panel) !important;
   color: var(--text) !important;
   box-shadow: none;
   padding: clamp(14px, 2vw, 22px) !important;
 }
-:host([data-theme]) .meeting-eval-root .executive-hero-primary {
-  border-color: color-mix(in srgb, var(--blue) 25%, var(--line)) !important;
-  background: color-mix(in srgb, var(--blue) 6%, var(--panel2)) !important;
+:host([data-theme]) .meeting-eval-root .executive-hero .profit-summary-card {
+  background: transparent !important;
 }
 :host([data-theme]) .meeting-eval-root .executive-group h3 {
   font-size: clamp(19px, 2.1vw, 25px) !important;
